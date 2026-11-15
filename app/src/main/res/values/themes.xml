@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Flipfield" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF080B0E</item>
+        <item name="android:colorBackground">#FF080B0E</item>
+    </style>
+</resources>

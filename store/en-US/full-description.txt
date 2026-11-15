@@ -1,0 +1,35 @@
+Flipfield Reversi is the classic disc-flipping board game, ready to play anywhere with no internet connection, no ads and no account.
+
+Place a disc, trap your opponent's discs in a straight line, and flip them to your color. Whoever holds the most discs when the game ends wins.
+
+30 DIFFICULTY LEVELS
+Start against an opponent that slips up on purpose and work your way up one level at a time. Every level does the same amount of thinking on any phone, so it plays just as well on an older phone, only more slowly. The top levels use the open-source Edax engine, open from a large book of opening moves, keep thinking while you take your turn, and solve the endgame exactly. If a move takes too long, tap Move now or lower the level from the menu.
+
+LEARN AS YOU PLAY
+Learning mode checks each of your moves and shows you a better one when you give too much away. Turn on move scores to see the predicted final margin on every legal move, or watch the evaluation bar. Engine details show how far ahead it is looking, when it plays from its opening book, and when it has solved the game to the end.
+
+REVIEW AND REPLAY
+After a game, see your accuracy, follow how the balance shifted, jump to your mistakes and explore other moves from any point. Replay any game at the speed you like. Star your favorites, and export all your games to a CSV file.
+
+PLAY TESTS
+Set up any position by hand, or take a photo of a real board or a screen and let the app read it, then try it out. You move both sides, or switch on the computer to answer you, with move scores and the evaluation bar on from the start. Rotate or mirror the board with a tap. Play tests never count in your statistics.
+
+PUZZLES
+Find the winning move in endgame, midgame, opening and unusual positions, including classic traps like the corner your opponent can never reach. Every puzzle can be won. Play each one out afterwards to see why it works, and go back to past daily puzzles.
+
+PLAY YOUR WAY
+• A short tutorial teaches the rules when you first open the app
+• Play the computer as black, white or a random color, or pass the phone to a friend
+• Hardcore mode: no hints or undo
+• Light and dark appearance
+• Board themes including classic green, starfield, neon, sketch and pixel, plus one to unlock
+• Holiday discs on special days, which you can turn off
+• Five animation speeds, from very slow to instant
+• Lifetime statistics: wins, streaks, discs flipped, corners taken and more
+• Your game is saved automatically
+
+PRIVATE BY DESIGN
+The app has no network access and collects no data. Everything stays on your phone.
+
+OPEN SOURCE
+Flipfield Reversi is free software under the GPL-3.0 license. It is powered by Edax by Richard Delorme, with optimizations by Toshihiko Okuhara, and its opening book comes from Egaroucid by Takuto Yamana. Complete source code: [SOURCE_CODE_URL]

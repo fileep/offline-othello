@@ -1,0 +1,1 @@
+﻿Edax engine source, unmodified, from https://github.com/okuhara/edax-reversi-AVX at commit 5d3796b3cbba0586186fb73fddb47dfb6e50ca4d. GPL-3.0, see LICENSE.

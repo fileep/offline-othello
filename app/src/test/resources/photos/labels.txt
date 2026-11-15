@@ -1,0 +1,189 @@
+# The true reading of each photo here, labelled by hand. Read by RealPhotoTest.
+#
+# photo    the file
+# set      tune: used while tuning the recognizer; check: kept aside, never tuned on
+# corners  a1, h1, h8 and a8 as x y pairs in the photo's own pixels: top left, top right,
+#          bottom right and bottom left as the board is read. Any of the four turns of the
+#          board counts as right, since a photo cannot say which side a player sat on.
+# rows     rank 1 to rank 8, files a to h: B black, W white, . empty, ? hidden (not scored)
+
+photo cannes-blue.jpg
+set tune
+corners 435 518 849 541 905 817 318 750
+rows ...WW..W .WWWW.WB BBWBWWW. BBWBBBBB BWWWW... BWWBW... .WW.B... BW..WWW.
+
+photo green-start.jpg
+set tune
+corners 257 83 508 149 399 368 106 253
+rows ........ ........ ........ ...BW... ...WB... ........ ........ ........
+
+photo teal-felt-hand.jpg
+set tune
+corners 277 288 771 137 1057 534 490 766
+rows .?WWWW.. .?BBWW.. WWWWBB.. WWBWBB.. WWWBWBB. .WWWBB.. ..B..B.. ..B.....
+
+photo lime-white-lines.jpg
+set tune
+corners 620 29 1141 219 854 790 255 407
+rows .WWWWWWW WWWWWWWW WWWWBWBW WWWWWWBW WWBWWWBW WWWBWWWW WWWWWWWW WWWWWWWW
+
+photo tournament-b.jpg
+set tune
+corners 379 283 651 270 653 450 340 457
+rows ..BB.W.. W.BBWW.. WWBWWBB. WBWWWBBB WWBBBW.. WWWWW... ........ ........
+
+photo tournament-d.jpg
+set tune
+corners 395 265 657 280 640 453 350 443
+rows ..BB.W.. W.BBWW.. WWBWWBB. WBWBWBBB WWBBBW.. WWWWWB.. ......B. ........
+
+photo wooden-pegs.jpg
+set tune
+corners 384 107 796 176 736 581 220 454
+rows ........ ........ ..WBBB.. ..WBBB.. ..WBWWW. ..WBW... ...B.... ........
+
+photo maroon-cloth.jpg
+set tune
+corners 273 253 730 263 762 694 254 702
+rows ??BBWB?. ?.BBWB.. BBBBWBBB BBBBWBBB B.WWBWWW BBWBWW.W ..WWW.BW ..W....B
+
+photo cookies-midgame.jpg
+set tune
+corners 90 23 402 22 443 344 45 345
+rows ........ .....B.. BBBBBB.. BBWBBB.. .WBBBB.. WWBBBWWW ..WBB... ..WWW...
+
+photo phone-screen-1.jpg
+set tune
+corners 253 419 627 420 640 801 245 802
+rows BBBBBB.. BBBBBB.. BBBBBB.. BBBBBB.. B.BBBB.. ..BBB... ..BB.... ..B.....
+
+photo tournament-a.jpg
+set check
+corners 379 336 638 318 725 455 426 470
+rows ...B.W.. W.WBWW.. WWBWWBB. WBWWWBBB WWBBBW.. WWWWW... ........ ........
+
+photo magnetic-on-bed.jpg
+set check
+corners 476 180 757 360 554 674 245 444
+rows BWWWWWWW BWWWWWWW BWWBWWBW BWBBWBBW BWWWBWBW BWWBBBWW BWWWWWWW WWWWWWWW
+
+photo cookies-start.jpg
+set check
+corners 90 23 411 27 452 353 50 356
+rows ........ ........ ........ ...BW... ...WB... ........ ........ ........
+
+photo phone-screen-2.jpg
+set check
+corners 185 441 522 437 524 759 193 770
+rows BBBBBBBB BBBBBBBB BBBBBBBB BBBBBBBB BBBBBBB. BBBBBBB. BBBBBBBB BBBBBBB.
+
+# Round two: screenshots and diagrams, and more physical boards.
+
+photo diagram-wood-frame.png
+set tune
+corners 30.5 31.5 432.5 31.5 432.5 433.5 30.5 433.5
+rows ........ ........ ....W... ...WW... ..BBWB.. ...WWW.. ........ ........
+
+photo diagram-hollow-a.png
+set tune
+corners 20 20 172 20 172 172 20 172
+rows .WWWWWW. ..WBBW.. WWWWWBW. WBWBBB.. WBBWWBW. WWWWBBW. ..BBBB.. ..BBBB..
+
+photo diagram-hollow-start.png
+set check
+corners 20 20 172 20 172 172 20 172
+rows ........ ........ ........ ...WB... ...BW... ........ ........ ........
+
+photo app-lime-highlight.png
+set tune
+corners 34.5 29.2 585.5 29.2 585.5 573.5 34.5 573.5
+rows ........ ..W..... .BBBB... ..BBB... .BWBB... ..W..... ........ ........
+
+photo app-lime-full.png
+set check
+corners 34.5 29.2 585.5 29.2 585.5 573.5 34.5 573.5
+rows .BBBBBBB BWBBBBBW BWWBWBBW BWBWWWBW BWWWWBWW BWBWBWBW BBWWWWWW BWWWWWWW
+
+photo gnome-reversi.jpg
+set tune
+corners 23.7 62 1215.7 62 1215.7 1254 23.7 1254
+rows ....BWWW .BBBWWWW ..BBBWWW .BBBBWWW .B.BWBWW B.BBBW.W .....BW. ........
+
+photo iagno-stars.png
+set tune
+corners 11.5 54.5 659.5 54.5 659.5 702.5 11.5 702.5
+rows ........ ...BWW.. ..WBWB.. ..BWBB.. .BWBWB.. .W.BWB.. ...BWB.. ....W...
+
+photo iagno-start.png
+set check
+corners 6.7 53 333 53 333 379.4 6.7 379.4
+rows ........ ........ ........ ...WB... ...BW... ........ ........ ........
+
+photo iagno-navy.png
+set tune
+corners 0 0 648 0 648 647 0 647
+rows ........ ........ ...WB... ...WB... ..BWWB.. ...W.W.. ........ ........
+
+photo ntest-window.png
+set tune
+corners 29 115.4 429 115.4 429 515.4 29 515.4
+rows ........ ..BWWW.. .BBWWW.B .WWWBBWB WWBBBWBB ..BBBBBB ...BBW.B ...BBB..
+
+photo diagram-thai-mid.png
+set check
+corners 14 14 186 14 186 186 14 186
+rows ...BBBB. ...BBB.B ...WWWBB ...WWWWB ...WWWWB ...WWWW. ..WWWW.. .BWW....
+
+photo family-floor.jpg
+set tune
+corners 401 377 566 396 554 545 370 535
+rows ........ .......? .......? ...BW..? ...WWW.. ........ ........ ........
+
+photo family-late-c.jpg
+set check
+corners 353 523 589 475 744 668 412 755
+rows WWWWWWWW BWBWWBWW BBWBBWBW BWBWWWBW BWBWWBWW BWWBBWBW BWWWWWWW BWWWBBWW
+
+photo diagram-white-lines.png
+set tune
+corners 0.5 0.5 191.5 0.5 191.5 191.5 0.5 191.5
+rows ........ ...B.... W..BB... WWBBBB.. WWWBBBB. WWBWWBB. ..BBBWB. ..WWWWW.
+
+photo diagram-thai-late.png
+set tune
+corners 14 14 186 14 186 186 14 186
+rows WWWWWWW. WWWWWWWW WWWWBWBW WWWWWWWW WBBWBWWW WBWWWBWW WWWBBBWW .WWWWWWW
+
+photo oric-reversi.png
+set check
+corners 19.2 76 420.8 76 420.8 354 19.2 354
+rows ........ ........ ........ ...WB... ...BW... ........ ........ ........
+
+photo iagno-full.png
+set check
+corners 4.1 48.8 653.7 48.8 653.7 698.4 4.1 698.4
+rows WBBBBBBB WBBBBBWB WBWBWWWB WBBWWBWB WBWWWBWB WBWBBWWB WWBBBBWB W..BBBWB
+
+# Round three: the user's own photo of this app's puzzle screen on a monitor, taken with the
+# phone's camera in a dim room, stored upright.
+
+photo user-monitor-photo.jpg
+set tune
+corners 342 607 816 607 791 1059 343 1063
+rows ..WBBBBW BWWWWWWW BWWWBWBW BWBWWBBW BWWWWBWW BWWBBWBW .WWWWWWW ...WW..W
+
+# Round four: the developer's photo of a monitor showing a web page with pale mint boards,
+# whose white discs are hardly lighter than the board and streaked with moire colors.
+
+photo user-light-board.jpg
+set tune
+corners 328 622 977 623 918 1163 362 1159
+rows ...WWW.. ..BWWB.B WBWWWWBB WWWWBWBB WWWBWWBB WWWWWBBB ..BBBBBB .BBBBBBB
+
+# Round four: the developer's photo of a laptop showing a Reversi website, whose green board
+# sits in a dark bevelled frame with coordinates, wider than the board in the photo.
+
+photo user-green-site.jpg
+set tune
+corners 148 366 946 367 909 1104 197 1107
+rows .BBBBB.. ..BBBB.B WWWBBBBB WWBWBBBB WWBBWWBB WBBBBWB. W.BBBWWW ..BBWW..

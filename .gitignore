@@ -1,0 +1,16 @@
+/.toolchain/
+/.gradle/
+/build/
+/app/build/
+/app/.cxx/
+/local.properties
+/signing/
+/tools/wasm-engine/engine.wasm
+/tools/wasm-engine/harness.o
+
+/.kotlin/
+/dist/
+/blog-post/
+/.claude/
+# The developer's own phone photos stay out of the public repository (see SOURCES.md).
+/app/src/test/resources/photos/user-*.jpg
