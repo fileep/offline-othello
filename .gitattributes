@@ -1,0 +1,8 @@
+# Keep LF everywhere, so gradlew and the shell scripts run after a checkout on Windows.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.dat binary
+*.wasm binary
+*.jar binary
+*.png binary
+*.jpg binary
