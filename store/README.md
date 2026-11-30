@@ -14,7 +14,7 @@ Everything needed for the Play Console, apart from the steps only the account ow
 
 - [x] `en-US/full-description.txt` links the source at https://github.com/fileep/offline-othello. That address works once the GitHub repository is renamed from `flipfield-reversi`.
 - [x] `privacy-policy.html` names the developer as Filip, with janderfilip@gmail.com for questions (the same name and email as the Play developer account). Its effective date is 2026-11-29, and it covers the camera and game export.
-- [ ] Host `privacy-policy.html` at a public address. It can't be a PDF. With GitHub Pages on (Settings → Pages → Deploy from a branch → `main`, `/ (root)`), it is at https://fileep.github.io/offline-othello/store/privacy-policy.html. That is the address for Play Console's privacy policy field.
+- [x] `privacy-policy.html` is live at https://fileep.github.io/offline-othello/store/privacy-policy.html. GitHub Pages was turned on 2026-11-30 and serves the `main` branch, so a pushed change goes live in about a minute. That is the address for Play Console's privacy policy field.
 - [x] Source code published at https://github.com/fileep/offline-othello (pushed 2026-11-29, without `signing/`, `.toolchain/`, build output or the developer's own photos). Push again before each release.
 - [ ] Confirm the license terms of `app/src/main/assets/eval.dat`. It comes from the Edax 4.4 release, but no license statement specific to that file has been found. Ask the Edax authors if in doubt.
 - [ ] Decide whether to get legal advice on GPLv3's installation rules and Play App Signing.
