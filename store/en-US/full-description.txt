@@ -1,4 +1,4 @@
-Flipfield Reversi is the classic disc-flipping board game, ready to play anywhere with no internet connection, no ads and no account.
+Offline Othello brings you Othello®, the classic disc-flipping board game, ready to play anywhere with no internet connection, no ads and no account.
 
 Place a disc, trap your opponent's discs in a straight line, and flip them to your color. Whoever holds the most discs when the game ends wins.
 
@@ -11,25 +11,28 @@ Learning mode checks each of your moves and shows you a better one when you give
 REVIEW AND REPLAY
 After a game, see your accuracy, follow how the balance shifted, jump to your mistakes and explore other moves from any point. Replay any game at the speed you like. Star your favorites, and export all your games to a CSV file.
 
-PLAY TESTS
-Set up any position by hand, or take a photo of a real board or a screen and let the app read it, then try it out. You move both sides, or switch on the computer to answer you, with move scores and the evaluation bar on from the start. Rotate or mirror the board with a tap. Play tests never count in your statistics.
+GAME ANALYSIS
+Set up any position by hand, or point the camera at a real board or a screen and let the app read it, then play it out. You move both sides, or switch on the computer to answer you, with move scores and the evaluation bar on from the start. Rotate or mirror the board with a tap, and keep a finished analysis game in your past games.
 
 PUZZLES
-Find the winning move in endgame, midgame, opening and unusual positions, including classic traps like the corner your opponent can never reach. Every puzzle can be won. Play each one out afterwards to see why it works, and go back to past daily puzzles.
+A new daily puzzle every day, the same for everyone, with every past day back to January 2026 to catch up on. Practice endgame, midgame and opening puzzles from easy to hard, or unusual positions with tricks you won't see in ordinary games. A wrong move is explained so you can try again, and every puzzle can be played out to see why the answer works.
 
 PLAY YOUR WAY
 • A short tutorial teaches the rules when you first open the app
 • Play the computer as black, white or a random color, or pass the phone to a friend
 • Hardcore mode: no hints or undo
+• Timed games with a clock for each player
 • Light and dark appearance
-• Board themes including classic green, starfield, neon, sketch and pixel, plus one to unlock
+• Board themes including classic green, walnut, starfield, sketch and pixel, plus two to unlock by winning
 • Holiday discs on special days, which you can turn off
 • Five animation speeds, from very slow to instant
-• Lifetime statistics: wins, streaks, discs flipped, corners taken and more
+• Statistics: wins, streaks, discs flipped, corners taken, puzzles solved and more
 • Your game is saved automatically
 
 PRIVATE BY DESIGN
-The app has no network access and collects no data. Everything stays on your phone.
+The app has no network access and collects no data. Photos of boards are read on your phone and never leave it.
 
 OPEN SOURCE
-Flipfield Reversi is free software under the GPL-3.0 license. It is powered by Edax by Richard Delorme, with optimizations by Toshihiko Okuhara, and its opening book comes from Egaroucid by Takuto Yamana. Complete source code: [SOURCE_CODE_URL]
+This app is free software under the GPL-3.0 license. It is powered by Edax by Richard Delorme, with optimizations by Toshihiko Okuhara, its opening book comes from Egaroucid by Takuto Yamana, and boards in photos are found with BoofCV by Peter Abeles. Complete source code: https://github.com/fileep/offline-othello
+
+Othello is a registered trademark of MegaHouse Corporation. This app is independent and is not affiliated with or endorsed by MegaHouse.

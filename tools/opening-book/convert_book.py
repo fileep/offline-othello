@@ -1,4 +1,4 @@
-"""Converts Egaroucid's opening book (book.egbk3) into Flipfield's compact asset, book.dat.
+"""Converts Egaroucid's opening book (book.egbk3) into Offline Othello's compact asset, book.dat.
 
     python -I convert_book.py BOOK.egbk3 OUTPUT.dat [--plies N] [--loss D]
     python -I convert_book.py BOOK.egbk3 --stats
@@ -43,12 +43,12 @@ NOT_FILE_H = u64(0x7F7F7F7F7F7F7F7F)
 START_BLACK = 0x0000000810000000
 START_WHITE = 0x0000001008000000
 
-# Egaroucid puts a1 in the most significant bit and Flipfield in bit 0, so every bitboard is bit-reversed.
+# Egaroucid puts a1 in the most significant bit and Offline Othello in bit 0, so every bitboard is bit-reversed.
 BIT_REVERSE = np.array([int(f"{b:08b}"[::-1], 2) for b in range(256)], dtype=np.uint8)
 
 
 def from_egaroucid(boards):
-    """Egaroucid bitboards (h8 = bit 0) as Flipfield bitboards (a1 = bit 0)."""
+    """Egaroucid bitboards (h8 = bit 0) as Offline Othello bitboards (a1 = bit 0)."""
     raw = np.ascontiguousarray(boards, dtype="<u8").view(np.uint8).reshape(-1, 8)
     return np.ascontiguousarray(BIT_REVERSE[raw[:, ::-1]]).view("<u8").reshape(-1).astype(np.uint64)
 

@@ -1,4 +1,4 @@
-# Flipfield Reversi
+# Offline Othello
 
 An offline Reversi game for Android 8 and later, on 64-bit ARM, 32-bit ARM and x86-64 devices. The opponent is
 [Edax](https://github.com/okuhara/edax-reversi-AVX), running natively on the phone. No network permission.
@@ -16,8 +16,9 @@ The strongest levels open from a book converted from [Egaroucid](https://github.
 
 ## Install on the phone
 
-The ready-to-install APK is `dist/Flipfield-1.1.apk`. It installs over earlier versions and keeps saved games and
-statistics, since every version is signed with the same key.
+The ready-to-install APK is `dist/Offline-Othello-1.2.apk`. It installs over earlier 1.2 builds and keeps saved games and
+statistics, since every version is signed with the same key. Builds from before 2026-11-29 were called `app.flipfield`,
+so Android treats this as a different app: uninstall the old one to free its space, which deletes its saved data.
 
 Without a computer:
 
@@ -27,7 +28,7 @@ Without a computer:
 Or over USB with debugging enabled:
 
 ```bash
-.toolchain/android-sdk/platform-tools/adb install -r dist/Flipfield-1.1.apk
+.toolchain/android-sdk/platform-tools/adb install -r dist/Offline-Othello-1.2.apk
 ```
 
 ## Build
@@ -68,7 +69,7 @@ Real engine tests, with a phone connected over USB:
 GRADLE_USER_HOME=.toolchain/gradle-home ANDROID_USER_HOME=.toolchain/android-user ./gradlew :app:connectedDebugAndroidTest
 ```
 
-The debug build installs as `app.flipfield.debug`, beside an installed release copy, and the run removes it afterwards.
+The debug build installs as `app.offlineothello.debug`, beside an installed release copy, and the run removes it afterwards.
 
 ## Licence
 

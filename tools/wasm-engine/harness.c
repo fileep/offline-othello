@@ -1,5 +1,5 @@
-/* Host-side test build: the real flipfield_engine.c plus a tiny C library. */
-#include "flipfield_engine.c"
+/* Host-side test build: the real offline_othello_engine.c plus a tiny C library. */
+#include "offline_othello_engine.c"
 
 extern double js_pow(double, double);
 extern double js_log(double);
@@ -109,28 +109,28 @@ static const struct JNINativeInterface iface = { get_utf, release_utf, array_len
 static JNIEnv env = &iface;
 
 __attribute__((export_name("engine_set_out_length"))) void engine_set_out_length(int n) { out_length = n; }
-__attribute__((export_name("engine_report_read"))) int engine_report_read(void) { return Java_app_flipfield_engine_EdaxNative_nativeReport(&env, NULL, engine_report_values); }
+__attribute__((export_name("engine_report_read"))) int engine_report_read(void) { return Java_app_offlineothello_engine_EdaxNative_nativeReport(&env, NULL, engine_report_values); }
 __attribute__((export_name("engine_report"))) double engine_report(int i) { return (double) engine_report_values[i]; }
 __attribute__((export_name("engine_out"))) int engine_out(int i) { return engine_out_values[i]; }
 __attribute__((export_name("engine_review"))) int engine_review(long long player, long long opponent, int level, long long time_ms, long long nodes, int threads, int hash_bits, int square)
 {
-	return Java_app_flipfield_engine_EdaxNative_nativeReviewMove(&env, NULL, player, opponent, level, time_ms, nodes, threads, hash_bits, square, engine_out_values);
+	return Java_app_offlineothello_engine_EdaxNative_nativeReviewMove(&env, NULL, player, opponent, level, time_ms, nodes, threads, hash_bits, square, engine_out_values);
 }
 __attribute__((export_name("engine_rank"))) int engine_rank(long long player, long long opponent, int level, long long time_ms, long long nodes, int threads, int hash_bits, int max_loss)
 {
-	return Java_app_flipfield_engine_EdaxNative_nativeRankMoves(&env, NULL, player, opponent, level, time_ms, nodes, threads, hash_bits, max_loss, engine_out_values);
+	return Java_app_offlineothello_engine_EdaxNative_nativeRankMoves(&env, NULL, player, opponent, level, time_ms, nodes, threads, hash_bits, max_loss, engine_out_values);
 }
 
 __attribute__((export_name("engine_init"))) int engine_init(void)
 {
-	return Java_app_flipfield_engine_EdaxNative_nativeInit(&env, NULL, (jstring) "eval.dat");
+	return Java_app_offlineothello_engine_EdaxNative_nativeInit(&env, NULL, (jstring) "eval.dat");
 }
 __attribute__((export_name("engine_search"))) int engine_search(long long player, long long opponent, int level, long long time_ms, long long nodes, int threads, int hash_bits)
 {
-	return Java_app_flipfield_engine_EdaxNative_nativeSearch(&env, NULL, player, opponent, level, time_ms, nodes, threads, hash_bits);
+	return Java_app_offlineothello_engine_EdaxNative_nativeSearch(&env, NULL, player, opponent, level, time_ms, nodes, threads, hash_bits);
 }
 __attribute__((export_name("engine_score"))) int engine_score(void) { return search_state ? search_state->result->score : 9999; }
 __attribute__((export_name("engine_depth"))) int engine_depth(void) { return search_state ? search_state->result->depth : -1; }
-__attribute__((export_name("engine_stop"))) void engine_stop(void) { Java_app_flipfield_engine_EdaxNative_nativeStop(&env, NULL); }
-__attribute__((export_name("engine_move_now"))) void engine_move_now(void) { Java_app_flipfield_engine_EdaxNative_nativeMoveNow(&env, NULL); }
-__attribute__((export_name("engine_release"))) void engine_release(void) { Java_app_flipfield_engine_EdaxNative_nativeRelease(&env, NULL); }
+__attribute__((export_name("engine_stop"))) void engine_stop(void) { Java_app_offlineothello_engine_EdaxNative_nativeStop(&env, NULL); }
+__attribute__((export_name("engine_move_now"))) void engine_move_now(void) { Java_app_offlineothello_engine_EdaxNative_nativeMoveNow(&env, NULL); }
+__attribute__((export_name("engine_release"))) void engine_release(void) { Java_app_offlineothello_engine_EdaxNative_nativeRelease(&env, NULL); }

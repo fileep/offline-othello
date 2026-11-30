@@ -81,10 +81,10 @@ search 6 to 8 deep sees it. A deeper judge rates them at about 4 discs on averag
 ## Running it
 
 ```bash
-gradlew :app:testDebugUnitTest --tests "app.flipfield.engine.LevelLadderTest" \
-    -Pflipfield.ladder=true -Pflipfield.ladder.top=22 -Pflipfield.ladder.costlyOpenings=3 -Pflipfield.ladder.old=1
+gradlew :app:testDebugUnitTest --tests "app.offlineothello.engine.LevelLadderTest" \
+    -Pofflineothello.ladder=true -Pofflineothello.ladder.top=22 -Pofflineothello.ladder.costlyOpenings=3 -Pofflineothello.ladder.old=1
 ```
 
-It took 36 minutes on five threads here. `flipfield.ladder.bottom`, `top`, `openings`, `costly` and `workers` narrow
+It took 36 minutes on five threads here. `offlineothello.ladder.bottom`, `top`, `openings`, `costly` and `workers` narrow
 or widen it. The games and the table go to `app/build/ladder`. `LevelBalanceTest` keeps a two-minute version in the
 normal test run: the tiers beat the ones below, and level 10 beats the positional player and loses to Edax level 4.

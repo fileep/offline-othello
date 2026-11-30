@@ -166,9 +166,9 @@ neighbours. The search level of a row can now be a fraction, the share of moves 
 - **Self-play games.** Run `LevelTranscriptTest`:
 
   ```
-  gradlew :app:testDebugUnitTest --tests "*LevelTranscriptTest" -Pflipfield.transcripts=true \
-      -Pflipfield.transcripts.levels=5-27 -Pflipfield.transcripts.games=30 -Pflipfield.transcripts.seed=5 \
-      -Pflipfield.transcripts.out=<csv>
+  gradlew :app:testDebugUnitTest --tests "*LevelTranscriptTest" -Pofflineothello.transcripts=true \
+      -Pofflineothello.transcripts.levels=5-27 -Pofflineothello.transcripts.games=30 -Pofflineothello.transcripts.seed=5 \
+      -Pofflineothello.transcripts.out=<csv>
   ```
 
   It also takes `workers`. Each worker uses two Node processes. Do not run two of these Gradle test runs at once in

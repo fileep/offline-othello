@@ -1,4 +1,4 @@
-/* The two JNI calls the bridge uses, so flipfield_engine.c compiles unchanged. */
+/* The two JNI calls the bridge uses, so offline_othello_engine.c compiles unchanged. */
 #ifndef FAKE_JNI_H
 #define FAKE_JNI_H
 typedef int jint;

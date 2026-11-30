@@ -1,1 +1,1 @@
-Offline Reversi: 30 levels, puzzles, game review and a strong engine.
+Offline Othello: 30 levels, puzzles, game review and a strong engine.

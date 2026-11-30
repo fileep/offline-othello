@@ -1,4 +1,4 @@
-# Flipfield puzzle bank, built by PuzzleBankBuilder on 2026-11-14.
+# Offline Othello puzzle bank, built by PuzzleBankBuilder on 2026-11-14.
 # key|black|white|side|moves|exact|theme|depth|instincts|traps|note
 EASY|c2664e848e00000|f0d89a17371fbc20|W|h4:4,a8:4,a7:-10,b8:-10,g2:-16|1||1|CFRVS||
 EASY|110944c64b03c14|3eef6b331b0f0209|B|h8:18,a2:0,g8:0|1|QUIET|1|CV|F|H8 flips a single disc and leaves White only poor replies, so Black wins by 18. The big flip at G8 only draws.

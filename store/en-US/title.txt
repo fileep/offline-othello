@@ -1,1 +1,1 @@
-Flipfield Reversi: Offline
+Offline Othello: Strategy Game

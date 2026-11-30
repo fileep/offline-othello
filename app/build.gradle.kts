@@ -11,12 +11,12 @@ val signingProperties = Properties().apply {
 }
 
 android {
-    namespace = "app.flipfield"
+    namespace = "app.offlineothello"
     compileSdk = 37
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
-        applicationId = "app.flipfield"
+        applicationId = "app.offlineothello"
         minSdk = 26
         targetSdk = 36
         versionCode = 3
@@ -84,9 +84,9 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
-        // Slow engine tournaments only run when asked, as with -Pflipfield.ladder=true (see LevelLadderTest).
+        // Slow engine tournaments only run when asked, as with -Pofflineothello.ladder=true (see LevelLadderTest).
         unitTests.all { test ->
-            project.properties.filterKeys { it.startsWith("flipfield.") }
+            project.properties.filterKeys { it.startsWith("offlineothello.") }
                 .forEach { (key, value) -> test.systemProperty(key, value.toString()) }
         }
     }
