@@ -42,7 +42,10 @@ data class Game(val start: Position, val history: List<Ply> = emptyList()) {
         return if (index < 0) null else copy(history = history.take(index))
     }
 
-    fun canUndo(human: Disc): Boolean = history.any { it.mover == human && !it.isPass }
+    fun canUndo(human: Disc): Boolean = hasMoveBy(human, bothSides = false)
+
+    /** Whether [human] has put down a disc, or anyone has when the player moves [bothSides]. */
+    fun hasMoveBy(human: Disc, bothSides: Boolean): Boolean = history.any { !it.isPass && (bothSides || it.mover == human) }
 
     /** Rewinds to just before the most recent real move by either side, or null if there is none. */
     fun undoLastMove(): Game? {

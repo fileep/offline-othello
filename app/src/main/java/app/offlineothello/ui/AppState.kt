@@ -90,8 +90,9 @@ data class GameSession(
     val superMove: SuperMove? = null,
 ) {
     val isFreePlay: Boolean get() = mode != GameMode.VS_ENGINE
-    val canUndo: Boolean
-        get() = !resigned && !hardcore && if (isFreePlay) game.history.any { !it.isPass } else game.canUndo(human)
+    /** Whether the player has put down a disc. Both sides count when the player moves both. */
+    val playerHasMoved: Boolean get() = game.hasMoveBy(human, bothSides = isFreePlay)
+    val canUndo: Boolean get() = !resigned && !hardcore && playerHasMoved
 
     /** Hints, move scores, the evaluation bar and engine diagnostics. */
     val assistsAllowed: Boolean get() = !hardcore

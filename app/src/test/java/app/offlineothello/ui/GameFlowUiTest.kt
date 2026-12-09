@@ -283,8 +283,25 @@ class GameFlowUiTest {
     }
 
     @Test
+    fun leavingBeforeTheFirstMoveOffersNothingToContinue() {
+        startGame()
+        rule.onNodeWithTag("menu_button").performClick()
+        rule.onNodeWithTag("menu_exit").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("main_title").assertIsDisplayed()
+        rule.onNodeWithTag("continue_game").assertDoesNotExist()
+        // Nothing is lost, so New game starts straight away.
+        rule.onNodeWithTag("new_game").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("confirm_card").assertDoesNotExist()
+        assertTrue(viewModel.state.value is AppState.InGame)
+    }
+
+    @Test
     fun newGameOverASavedGameAsksFirst() {
         startGame()
+        rule.onNodeWithTag("cell_d3").performClick()
+        rule.waitForIdle()
         rule.onNodeWithTag("menu_button").performClick()
         rule.onNodeWithTag("menu_exit").performClick()
         rule.waitForIdle()

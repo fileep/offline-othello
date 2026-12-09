@@ -255,6 +255,8 @@ class TimedGameTest {
     fun aSavedTimedGameContinuesWithTheTimeItHadLeft() {
         startTimed()
         elapse(20_000)
+        viewModel.onCellTapped(session.game.position.legalSquares().first())
+        idle()
         viewModel.exitToMenu()
         assertEquals(280_000L, viewModel.saved.value!!.clock!!.blackMs)
 

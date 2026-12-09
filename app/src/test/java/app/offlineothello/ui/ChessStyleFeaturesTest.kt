@@ -345,6 +345,7 @@ class ChessStyleFeaturesTest {
     @Test
     fun anAnalysisGameEndingLeavesTheArchiveAndSavedGameAlone() {
         viewModel.startNewGame()
+        viewModel.onCellTapped(d3)
         viewModel.exitToMenu()
         val saved = viewModel.saved.value
         viewModel.editorSetBrush(Brush.EMPTY); for (square in listOf(27, 28, 35, 36)) viewModel.editorPaint(square)

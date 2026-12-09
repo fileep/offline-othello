@@ -115,7 +115,8 @@ class AppViewModel(
     )
     val state: StateFlow<AppState> = _state.asStateFlow()
 
-    private val _saved = MutableStateFlow(savedGames.load())
+    // Earlier versions saved a game as soon as it started, before any move.
+    private val _saved = MutableStateFlow(savedGames.load()?.takeIf { it.playerHasMoved })
     val saved: StateFlow<SavedGame?> = _saved.asStateFlow()
 
     private val _stats = MutableStateFlow(statsStore.load())
@@ -1728,7 +1729,8 @@ class AppViewModel(
         val current = session ?: return
         // Analysis boards and side trips from a review leave the saved game alone.
         if (!current.savesProgress) return
-        if (current.result != null || current.game.position.isGameOver) {
+        // A game the player hasn't made a move in yet isn't offered to continue.
+        if (current.result != null || current.game.position.isGameOver || !current.playerHasMoved) {
             savedGames.clear()
             _saved.value = null
             return

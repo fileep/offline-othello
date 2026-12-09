@@ -193,12 +193,18 @@ class MenusAndStatisticsTest {
         assertTrue(viewModel.stats.value.values.all { it == StatLine() })
         assertEquals(2, viewModel.lifetime.value.wins)
 
-        // Hardcore throughout, and through a save and continue.
-        viewModel.startFromPosition(wipeoutAhead, Disc.BLACK)
+        // Hardcore throughout, and through a save and continue. Black's a1 leaves White to pass, then a8 wins 64-0.
+        val twoMovesAhead = Position(
+            (Squares.bit(0) or Squares.bit(1) or Squares.bit(56) or Squares.bit(57)).inv(),
+            Squares.bit(1) or Squares.bit(57),
+            Disc.BLACK,
+        )
+        viewModel.startFromPosition(twoMovesAhead, Disc.BLACK)
+        viewModel.onCellTapped(0)
         viewModel.exitToMenu()
         viewModel = createViewModel()
         viewModel.continueSavedGame()
-        viewModel.onCellTapped(0)
+        viewModel.onCellTapped(56)
         assertEquals(StatLine(wins = 1), viewModel.stats.value[LEVEL])
     }
 
@@ -381,10 +387,11 @@ class MenusAndStatisticsTest {
         assertEquals(GameMode.TWO_PLAYER, session.mode)
 
         rule.runOnIdle {
+            viewModel.onCellTapped(session.game.position.legalSquares().first())
             viewModel.exitToMenu()
             viewModel.updateSettings { it.copy(twoPlayer = false) }
         }
-        // The two-player game was saved, so New game asks before replacing it.
+        // The two-player game, a move in, was saved, so New game asks before replacing it.
         rule.onNodeWithTag("new_game").performScrollTo().performClick()
         rule.onNodeWithTag("confirm_yes").performClick()
         rule.waitForIdle()

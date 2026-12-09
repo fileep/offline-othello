@@ -15,7 +15,9 @@ import app.offlineothello.engine.MoveReview
 import app.offlineothello.engine.MoveSource
 import app.offlineothello.game.Difficulties
 import app.offlineothello.game.Disc
+import app.offlineothello.game.Game
 import app.offlineothello.game.Position
+import app.offlineothello.game.SavedGame
 import app.offlineothello.game.Squares
 import kotlin.random.Random
 import kotlinx.coroutines.CompletableDeferred
@@ -461,6 +463,66 @@ class ViewModelBehaviorTest {
 
         assertEquals(moves, session.game.history.map { it.square })
         assertEquals(Phase.HUMAN_TURN, session.phase)
+    }
+
+    @Test
+    fun aGameIsOnlyOfferedToContinueOnceThePlayerHasMoved() {
+        viewModel.startNewGame()
+        viewModel.exitToMenu()
+        assertNull(viewModel.saved.value)
+        assertNull(SavedGameStore(prefs).load())
+
+        viewModel.startNewGame()
+        viewModel.onCellTapped(d3)
+        viewModel.exitToMenu()
+        assertNotNull(viewModel.saved.value)
+    }
+
+    @Test
+    fun theEnginesOpeningMoveAloneIsNotWorthContinuing() {
+        viewModel.updateSettings { it.copy(playAs = PlayAs.WHITE) }
+        viewModel.startNewGame()
+        assertEquals(1, session.game.history.size)
+        viewModel.exitToMenu()
+        assertNull(viewModel.saved.value)
+    }
+
+    @Test
+    fun startingANewGameDropsTheOldSaveEvenBeforeAMove() {
+        viewModel.startNewGame()
+        viewModel.onCellTapped(d3)
+        viewModel.exitToMenu()
+        viewModel.startNewGame()
+        viewModel.exitToMenu()
+        assertNull(viewModel.saved.value)
+    }
+
+    @Test
+    fun takingBackTheOnlyMoveMeansThereIsNothingToContinue() {
+        viewModel.startNewGame()
+        viewModel.onCellTapped(d3)
+        viewModel.undo()
+        assertEquals(0, session.game.history.size)
+        viewModel.exitToMenu()
+        assertNull(viewModel.saved.value)
+    }
+
+    @Test
+    fun aTwoPlayerGameCountsEitherSidesMove() {
+        viewModel.startTwoPlayerGame()
+        viewModel.exitToMenu()
+        assertNull(viewModel.saved.value)
+        viewModel.startTwoPlayerGame()
+        viewModel.onCellTapped(d3)
+        viewModel.exitToMenu()
+        assertNotNull(viewModel.saved.value)
+    }
+
+    @Test
+    fun anUnplayedGameSavedByAnEarlierVersionIsNotOffered() {
+        SavedGameStore(prefs).save(SavedGame(Game(Position.START), Disc.BLACK, 13, resultRecorded = false))
+        viewModel = createViewModel()
+        assertNull(viewModel.saved.value)
     }
 
     @Test

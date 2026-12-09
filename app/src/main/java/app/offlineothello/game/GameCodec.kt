@@ -15,7 +15,10 @@ data class SavedGame(
     val timedOut: Disc? = null,
     /** Hardcore from the first move and never switched off, so a win counts as a hardcore win. */
     val hardcoreWholeGame: Boolean = hardcore,
-)
+) {
+    /** Until the player has put down a disc there is nothing worth continuing. */
+    val playerHasMoved: Boolean get() = game.hasMoveBy(human, bothSides = mode != GameMode.VS_ENGINE)
+}
 
 /** A finished game, identified by [whenMs]. A resignation is a loss whatever the discs say, and so is running out of time. */
 data class ArchivedGame(val whenMs: Long, val resigned: Boolean, val saved: SavedGame, val favorite: Boolean = false) {
