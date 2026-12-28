@@ -13,6 +13,7 @@ import app.offlineothello.data.SettingsStore
 import app.offlineothello.data.StatsStore
 import app.offlineothello.engine.MoveReview
 import app.offlineothello.engine.MoveSource
+import app.offlineothello.engine.RankedMove
 import app.offlineothello.game.Difficulties
 import app.offlineothello.game.Disc
 import app.offlineothello.game.Game
@@ -101,7 +102,7 @@ class ViewModelBehaviorTest {
         engine.review = { _, _ -> MoveReview(c4, 4, -5) }
         startLearningGame()
         viewModel.onCellTapped(b3)
-        assertEquals(Blunder(b3, c4, 9), session.blunder)
+        assertEquals(Triple(b3, c4, 9), session.blunder?.run { Triple(played, better, discsLost) })
         assertEquals(Phase.REVIEWING, session.phase)
         assertTrue(engine.requests.isEmpty())
 
@@ -129,25 +130,102 @@ class ViewModelBehaviorTest {
     }
 
     @Test
-    fun takingBackABlunderRewindsAndShowsTheBetterMove() {
+    fun aMistakeScoresEveryMoveThePlayerHad() {
         engine.review = { _, _ -> MoveReview(c4, 4, -5) }
+        // A search of its own can put another move ahead of the best the check found.
+        engine.scores = { position -> position.legalSquares().map { RankedMove(it, if (it == b3) -1 else 7) } }
         startLearningGame()
         viewModel.onCellTapped(b3)
-        viewModel.showBetterMove()
-        viewModel.takeBackBlunder()
-        assertEquals(0, session.game.history.size)
-        assertEquals(Phase.HUMAN_TURN, session.phase)
-        assertNull(session.blunder)
-        assertEquals(c4, session.hint)
+        val mistake = session.blunder!!
+        assertTrue(mistake.scored)
+        assertEquals(lopsided.legalSquares().toSet(), mistake.scores.map { it.square }.toSet())
+        assertEquals("the best move leads", RankedMove(c4, 4), mistake.scores.first())
+        assertEquals("the card and the board agree", -5, mistake.scores.single { it.square == b3 }.score)
+        assertTrue("nothing beats the best move", mistake.scores.all { it.score <= 4 })
+        assertEquals("the game stays as played", 1, session.game.history.size)
     }
 
     @Test
-    fun takingBackWithoutAskingLeavesNoHint() {
+    fun theCardIsUpWithItsOwnTwoScoresWhileTheRestComeIn() {
+        engine.review = { _, _ -> MoveReview(c4, 4, -5).also { engine.gate = CompletableDeferred() } }
+        startLearningGame()
+        viewModel.onCellTapped(b3)
+        val mistake = session.blunder!!
+        assertFalse(mistake.scored)
+        assertEquals(listOf(RankedMove(c4, 4), RankedMove(b3, -5)), mistake.scores)
+
+        // Keeping the move lets the engine reply at once rather than after scores nobody will see.
+        val stops = engine.stopCalls
+        engine.gate = null
+        viewModel.keepBlunderedMove()
+        assertTrue(engine.stopCalls > stops)
+        assertEquals(2, session.game.history.size)
+        assertEquals(Phase.HUMAN_TURN, session.phase)
+    }
+
+    @Test
+    fun scoresCutOffByTheBackgroundComeInOnReturn() {
+        engine.review = { _, _ -> MoveReview(c4, 4, -5).also { engine.gate = CompletableDeferred() } }
+        startLearningGame()
+        viewModel.onCellTapped(b3)
+        viewModel.onAppBackground()
+        engine.gate = null
+        viewModel.onAppForeground()
+        assertTrue(session.blunder!!.scored)
+        assertEquals(lopsided.legalSquares().size, session.blunder!!.scores.size)
+    }
+
+    @Test
+    fun aMistakeWhoseOtherMovesCannotBeScoredStillShowsTheTwoItKnows() {
+        engine.review = { _, _ -> MoveReview(c4, 4, -5) }
+        engine.scores = { null }
+        startLearningGame()
+        viewModel.onCellTapped(b3)
+        assertTrue(session.blunder!!.scored)
+        assertEquals(listOf(RankedMove(c4, 4), RankedMove(b3, -5)), session.blunder!!.scores)
+        viewModel.undoBlunder()
+        assertEquals(Phase.HUMAN_TURN, session.phase)
+        assertFalse(session.scoringMoves)
+    }
+
+    @Test
+    fun undoingAMistakeKeepsItsScoresForThatTurnOnly() {
+        engine.review = { _, square -> if (square == b3) MoveReview(c4, 4, -5) else MoveReview(square, 0, 0) }
+        startLearningGame()
+        viewModel.onCellTapped(b3)
+        val scores = session.blunder!!.scores
+        viewModel.undoBlunder()
+        assertEquals(0, session.game.history.size)
+        assertEquals(Phase.HUMAN_TURN, session.phase)
+        assertNull(session.blunder)
+        assertNull(session.hint)
+        assertEquals(scores, session.moveScores)
+        assertTrue(session.showsScoresAfterMistake(viewModel.settings.value))
+
+        viewModel.onCellTapped(c4)
+        assertEquals(2, session.game.history.size)
+        assertNull("move scores are off, so the next turn has none", session.moveScores)
+        assertFalse(session.showsScoresAfterMistake(viewModel.settings.value))
+    }
+
+    @Test
+    fun undoingAMistakeBeforeItsScoresAreInScoresTheTurnInstead() {
+        engine.review = { _, _ -> MoveReview(c4, 4, -5).also { engine.gate = CompletableDeferred() } }
+        startLearningGame()
+        viewModel.onCellTapped(b3)
+        engine.gate = null
+        viewModel.undoBlunder()
+        assertEquals(lopsided.legalSquares().size, session.moveScores?.size)
+    }
+
+    @Test
+    fun turningLearningModeOffTakesAnUndoneMistakesScoresAway() {
         engine.review = { _, _ -> MoveReview(c4, 4, -5) }
         startLearningGame()
         viewModel.onCellTapped(b3)
-        viewModel.takeBackBlunder()
-        assertNull(session.hint)
+        viewModel.undoBlunder()
+        viewModel.updateSettings { it.copy(learningMode = false) }
+        assertNull(session.moveScores)
     }
 
     @Test

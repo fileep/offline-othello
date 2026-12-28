@@ -214,7 +214,9 @@ class TrainingFeaturesTest {
         viewModel.startFromPosition(lopsided, Disc.BLACK)
         viewModel.onCellTapped(legal[0])
         assertTrue(engine.reviewRequests.isEmpty())
-        assertEquals(Blunder(legal[0], legal[1], 8), session.blunder)
+        assertEquals(Triple(legal[0], legal[1], 8), session.blunder?.run { Triple(played, better, discsLost) })
+        assertEquals("the scores on the board are the card's too", 1, engine.scoreRequests.size)
+        assertEquals(listOf(RankedMove(legal[1], 4), RankedMove(legal[0], -4)), session.blunder?.scores)
     }
 
     @Test
@@ -512,14 +514,14 @@ class TrainingFeaturesTest {
     fun learningModeStillFlagsAWinMadeMuchHarder() {
         viewModel.updateSettings { it.copy(learningMode = true) }
         playA1Scored(bestScore = 20, playedScore = 4, solved = true)
-        assertEquals(Blunder(a1, c8, 16), session.blunder)
+        assertEquals(Triple(a1, c8, 16), session.blunder?.run { Triple(played, better, discsLost) })
     }
 
     @Test
     fun learningModeOnlyTrustsAWinThatWasSolvedToTheEnd() {
         viewModel.updateSettings { it.copy(learningMode = true) }
         playA1Scored(bestScore = 50, playedScore = 44, solved = false)
-        assertEquals(Blunder(a1, c8, 6), session.blunder)
+        assertEquals(Triple(a1, c8, 6), session.blunder?.run { Triple(played, better, discsLost) })
     }
 
     @Test

@@ -35,7 +35,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Draws the clock, the Super Move celebration and Show better to `app/build/screens`, like [ScreenRenderTest]. */
+/** Draws the clock, the Super Move celebration and a mistake's scores to `app/build/screens`, like [ScreenRenderTest]. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w412dp-h800dp-xxhdpi", sdk = [35])
@@ -164,12 +164,13 @@ class TimedAndSuperMoveRenderTest {
     }
 
     @Test
-    fun showBetter() {
+    fun mistakeScores() {
         engine.review = { _, _ -> MoveReview(Squares.of(2, 3), 4, -5) }
         rule.runOnIdle { viewModel.updateSettings { it.copy(learningMode = true) } }
         rule.runOnIdle { viewModel.startFromPosition(Position.START.play(19).play(18), Disc.BLACK) }
         rule.onNodeWithTag("cell_b3").performClick()
-        rule.onNodeWithTag("show_better_move").performClick()
-        render("show-better")
+        render("mistake-scores")
+        rule.onNodeWithTag("undo_blunder").performClick()
+        render("mistake-undone")
     }
 }

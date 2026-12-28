@@ -164,10 +164,10 @@ class EngineAuditTest {
         }
     }
 
-    /** The player's turn with the scores and any hint in, the end of the game, or a learning-mode warning. */
+    /** The player's turn with the scores and any hint in, the end of the game, or a learning-mode warning with its scores in. */
     private fun settleTurn() = settle("the player's turn") {
         val s = session
-        s.phase == Phase.GAME_OVER || s.blunder != null ||
+        s.phase == Phase.GAME_OVER || s.blunder?.scored == true ||
             (s.phase == Phase.HUMAN_TURN && !s.scoringMoves && !s.hintLoading && !s.reviewing)
     }
 
@@ -490,13 +490,14 @@ class EngineAuditTest {
                 }
                 warned++
                 assertEquals(lost, blunder.discsLost)
-                viewModel.showBetterMove()
-                val better = session.blunder!!.better
-                assertTrue(session.blunder!!.showBetter)
+                val better = blunder.better
                 assertEquals("the better move gains what was lost", lost, exact.getValue(better) - exact.getValue(move))
-                viewModel.takeBackBlunder()
+                assertTrue(blunder.scored)
+                assertEquals("every move shows its true score", exact, blunder.scores.associate { it.square to it.score })
+                assertEquals(better, blunder.scores.first().square)
+                viewModel.undoBlunder()
                 assertEquals(position, session.game.position)
-                assertEquals(better, session.hint)
+                assertEquals("the scores stay for the next try", blunder.scores, session.moveScores)
             }
         }
         assertTrue("warnings $warned, quiet moves $quiet", warned > 0 && quiet > 0)
@@ -520,7 +521,8 @@ class EngineAuditTest {
         viewModel.onAppForeground()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals("the engine waits for the check", 1, session.game.history.size)
-        assertEquals(Blunder(bad, best, 10), session.blunder)
+        assertEquals(Triple(bad, best, 10), session.blunder?.run { Triple(played, better, discsLost) })
+        assertTrue("the other moves are scored too", session.blunder!!.scored)
     }
 
     // ---------------------------------------------------------------- engine behaviour

@@ -144,9 +144,7 @@ class RandomActionsTest {
         "menu" to { viewModel.setMenuOpen(random.nextBoolean()) },
         "exit" to { viewModel.exitToMenu() },
         "keep" to { viewModel.keepBlunderedMove() },
-        "take back" to { viewModel.takeBackBlunder() },
-        "show better" to { viewModel.showBetterMove() },
-        "hide better" to { viewModel.hideBetterMove() },
+        "undo mistake" to { viewModel.undoBlunder() },
         "timed" to { viewModel.setTimedGame(random.nextBoolean()) },
         "minutes" to { viewModel.setTimedSeconds(random.nextInt(-300, 12_000)) },
         "super move shown" to {
@@ -289,7 +287,11 @@ class RandomActionsTest {
         check(s.clock == null || s.canBeTimed) { "a clock on a practice board" }
         s.clock?.let { clock -> check(clock.running == s.clockRunsFor(paused)) { "clock running for ${clock.running} in ${s.phase}" } }
         check(s.timedOut == null || (s.result != null && s.resigned)) { "out of time with the game going on" }
-        s.betterMoveView?.let { check(it.before.isLegal(it.better)) { "better move not legal before the mistake" } }
+        s.mistakeView?.let { view ->
+            check(view.scores.all { view.before.isLegal(it.square) }) { "a score for a move not legal before the mistake" }
+            check(view.scores.any { it.square == view.played } && view.scores.first().square == s.blunder?.better) { "scores ${view.scores}" }
+            check(view.scores.zipWithNext().all { (a, b) -> a.score >= b.score }) { "scores out of order ${view.scores}" }
+        }
         if (paused) return
         // With an engine that answers at once, every game must come to rest with someone able to act.
         when (s.phase) {

@@ -951,7 +951,7 @@ private fun SettingsScreen(settings: Settings, viewModel: AppViewModel, onBack: 
     }
 }
 
-const val LEARNING_MODE_DESCRIPTION = "Warns you about mistakes and shows better moves"
+const val LEARNING_MODE_DESCRIPTION = "Warns you about mistakes and shows each move's score"
 const val HARDCORE_SHORT_DESCRIPTION = "No hints or undo"
 const val MOVE_SCORES_DESCRIPTION = "Shows the predicted final disc margin on each legal move"
 const val DIAGNOSTICS_DESCRIPTION = "Shows how many moves ahead the engine is looking and what it expects, as it thinks"

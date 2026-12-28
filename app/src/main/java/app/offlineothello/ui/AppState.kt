@@ -6,6 +6,7 @@ import app.offlineothello.engine.PuzzleKind
 import app.offlineothello.engine.PuzzleLevel
 import app.offlineothello.engine.PuzzleProgress
 import app.offlineothello.engine.RankedMove
+import app.offlineothello.engine.withSymmetricMovesEqual
 import app.offlineothello.game.BoardSymmetry
 import app.offlineothello.game.Disc
 import app.offlineothello.game.Game
@@ -48,6 +49,8 @@ data class GameSession(
     val moveScores: List<RankedMove>? = null,
     val scoringMoves: Boolean = false,
     val scoresExact: Boolean = false,
+    /** The player has just undone a mistake, so this turn shows its moves' scores even with move scores off. */
+    val mistakeUndone: Boolean = false,
     val engineReport: EngineReport? = null,
     val mode: GameMode = GameMode.VS_ENGINE,
     val redo: List<Int> = emptyList(),
@@ -135,7 +138,35 @@ data class PlayTestTools(
 /** A rotation or mirror of the board, played as a brief animation. [id] tells one press from the next. */
 data class BoardTurn(val id: Long, val symmetry: BoardSymmetry)
 
-data class Blunder(val played: Int, val better: Int, val discsLost: Int, val showBetter: Boolean = false)
+/**
+ * A mistake learning mode has stopped the game for. [scores] are the moves the player had, best
+ * first: at first only [better]'s and [played]'s, from the check that found it, then all of them.
+ */
+data class Blunder(
+    val played: Int,
+    val better: Int,
+    val discsLost: Int,
+    val scores: List<RankedMove> = emptyList(),
+    /** Whether the search for the other moves' scores is over, even if it found none. */
+    val scored: Boolean = false,
+    /** Whether the scores were solved to the end of the game rather than estimated. */
+    val exact: Boolean = false,
+) {
+    /**
+     * This mistake with the [others] scored too, in the position [before] it. The check looked at
+     * every move and found none better, so its two scores stand and the rest are held to the best.
+     */
+    fun withScores(before: Position, others: List<RankedMove>?, exact: Boolean): Blunder {
+        if (others == null || scores.isEmpty()) return copy(scored = true)
+        val best = scores.first().score
+        val checked = scores.associate { before.play(it.square).symmetryKey() to it.score }
+        val all = (scores + others.filter { before.isLegal(it.square) }.withSymmetricMovesEqual(before))
+            .distinctBy { it.square }
+            .map { move -> move.copy(score = checked[before.play(move.square).symmetryKey()] ?: minOf(move.score, best)) }
+            .sortedWith(compareByDescending<RankedMove> { it.score }.thenByDescending { it.square == better })
+        return copy(scores = all, scored = true, exact = this.exact && exact)
+    }
+}
 
 data class PuzzleSession(
     val level: PuzzleLevel = PuzzleLevel.MEDIUM,

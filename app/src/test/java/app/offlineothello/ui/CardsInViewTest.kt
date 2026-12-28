@@ -150,7 +150,7 @@ class CardsInViewTest {
         assertTrue(problems.joinToString("\n", prefix = "$device:\n"), problems.isEmpty())
     }
 
-    /** Learning mode's card for a mistake, then with Show better on the board. */
+    /** Learning mode's card for a mistake, with the board before the move and its scores above it. */
     private fun mistakeCard(device: String, name: String) {
         val better = Squares.of(2, 3)
         engine.review = { _, _ -> MoveReview(better, 4, -5) }
@@ -165,19 +165,12 @@ class CardsInViewTest {
         val board = board()
         rule.onNodeWithTag("cell_b3").performClick()
         save(device, name)
-        expectInView("$name card", "blunder_quality", "show_better_move", "take_back_blunder", "keep_blunder")
+        expectInView("$name card", "blunder_quality", "undo_blunder", "keep_blunder")
         if (allText) expectInView("$name card", "blunder_text")
         expectBoard("$name card", board)
-
-        rule.runOnIdle { viewModel.showBetterMove() }
-        save(device, "$name-better")
-        expectInView("$name card with Show better", "hide_better_move", "take_back_blunder", "keep_blunder")
-        // Where the card has to scroll, it scrolls to the better move.
-        if (allText) expectInView("$name card with Show better", "better_move_text")
-        expectBoard("$name card with Show better", board)
-        // The better move is on the board, so nothing may cover it.
+        // The scores are on the board, so nothing may cover it.
         val card = rule.onNodeWithTag("blunder_card").getUnclippedBoundsInRoot()
-        if (card.top < board.bottom - 0.5.dp) problems += "$name card with Show better covers the board: card top ${card.top}, board bottom ${board.bottom}"
+        if (card.top < board.bottom - 0.5.dp) problems += "$name card covers the board: card top ${card.top}, board bottom ${board.bottom}"
 
         rule.runOnIdle { viewModel.keepBlunderedMove() }
         rule.runOnIdle { viewModel.updateSettings { it.copy(learningMode = false) } }

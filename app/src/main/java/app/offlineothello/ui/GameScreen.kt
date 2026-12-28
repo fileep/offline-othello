@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -125,7 +123,12 @@ private val SCROLL_FADE = 20.dp
 @Composable
 fun GameScreen(session: GameSession, settings: Settings, viewModel: AppViewModel) {
     BackHandler {
-        if (session.menuOpen) viewModel.setMenuOpen(false) else viewModel.exitToMenu()
+        when {
+            session.menuOpen -> viewModel.setMenuOpen(false)
+            // Back closes the mistake card and carries on with the game, leaving the move as played.
+            session.shownMistake != null -> viewModel.keepBlunderedMove()
+            else -> viewModel.exitToMenu()
+        }
     }
 
     val position = session.game.position
@@ -148,7 +151,11 @@ fun GameScreen(session: GameSession, settings: Settings, viewModel: AppViewModel
     // A play test shows what its own switches ask for; a game follows the settings.
     val playTest = session.isPlayTest
     val tools = session.tools
-    val scoresVisible = if (playTest) tools.scores else (settings.showMoveScores && assists) || session.mode == GameMode.ANALYSIS
+    val scoresVisible = when {
+        playTest -> tools.scores
+        session.mode == GameMode.ANALYSIS -> true
+        else -> assists && (settings.showMoveScores || session.showsScoresAfterMistake(settings))
+    }
     val evalBarVisible = if (playTest) tools.evalBar else (settings.showEvalBar && assists) || session.mode == GameMode.ANALYSIS
     // Engine details follow the setting everywhere, a play test included while the computer plays.
     val diagnosticsVisible = settings.showDiagnostics && !session.isFreePlay && assists
@@ -163,7 +170,8 @@ fun GameScreen(session: GameSession, settings: Settings, viewModel: AppViewModel
     val turn = session.boardTurn
     val turnRemaining = rememberBoardTurn(turn, viewModel::onBoardTurnFinished)
     // The result and learning mode's mistake card wait on the player, so they take the room under the board.
-    val cardUp = session.result != null || session.blunder != null
+    val lookBack = session.mistakeView
+    val cardUp = session.result != null || session.shownMistake != null
     // Room for a card's first line, the result's title being the taller, and its buttons, which on an
     // analysis board include Save game. Taken from the text styles, as large text grows each size its own way.
     val typography = MaterialTheme.typography
@@ -198,7 +206,7 @@ fun GameScreen(session: GameSession, settings: Settings, viewModel: AppViewModel
                                 palette = palette,
                                 legalMoves = shownMoves,
                                 lastMove = if (settings.showLastMove) session.game.lastMove else null,
-                                hint = session.blunder?.takeIf { it.showBetter }?.better ?: session.hint,
+                                hint = session.hint,
                                 animation = animation,
                                 clock = clock,
                                 wave = wave,
@@ -206,7 +214,7 @@ fun GameScreen(session: GameSession, settings: Settings, viewModel: AppViewModel
                                 outline = if (!playTest) null else if (palette.board.luminance() > 0.5f) PLAY_TEST_ON_LIGHT else PLAY_TEST_ON_DARK,
                                 modifier = Modifier.turning(turn, turnRemaining),
                             )
-                            session.betterMoveView?.let { BetterMoveBoard(it, palette) }
+                            lookBack?.let { MistakeBoard(it, palette, settings.showLegalMoves) }
                             // The scores turn with the board; the labels around it stay where they are.
                             MoveScoreLabels(moveScores, palette, Modifier.turning(turn, turnRemaining))
                             CellGrid(
@@ -214,8 +222,8 @@ fun GameScreen(session: GameSession, settings: Settings, viewModel: AppViewModel
                                 clickLabel = "Play here",
                                 isEnabled = { legalMoves and Squares.bit(it) != 0L && !session.menuOpen },
                                 describe = { square ->
-                                    val score = moveScores.firstOrNull { it.square == square }?.score
-                                    describeSquare(position, square, legalMoves and Squares.bit(square) != 0L) +
+                                    val score = (lookBack?.scores ?: moveScores).firstOrNull { it.square == square }?.score
+                                    describeSquare(lookBack?.before ?: position, square, legalMoves and Squares.bit(square) != 0L) +
                                         if (score != null) ", scores ${signedScore(score)}" else ""
                                 },
                                 onCell = { square ->
@@ -432,7 +440,7 @@ private fun StatusPanel(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        val blunder = session.blunder
+        val blunder = session.shownMistake
         when {
             result != null -> ResultCard(result, session, viewModel)
             blunder != null -> BlunderCard(blunder, viewModel)
@@ -447,17 +455,12 @@ private fun BlunderCard(blunder: Blunder, viewModel: AppViewModel) {
         tag = "blunder_card",
         buttons = {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                // Show better looks back at the board before the move; Show my move comes back to it as it is.
+                // Styled alike, so the card leaves the choice to the player.
                 OutlinedButton(
-                    onClick = if (blunder.showBetter) viewModel::hideBetterMove else viewModel::showBetterMove,
-                    modifier = Modifier.weight(1f).testTag(if (blunder.showBetter) "hide_better_move" else "show_better_move"),
+                    onClick = viewModel::undoBlunder,
+                    modifier = Modifier.weight(1f).testTag("undo_blunder"),
                     contentPadding = ActionButtonPadding,
-                ) { NarrowLabel(if (blunder.showBetter) "Show my move" else "Show better") }
-                Button(
-                    onClick = viewModel::takeBackBlunder,
-                    modifier = Modifier.weight(1f).testTag("take_back_blunder"),
-                    contentPadding = ActionButtonPadding,
-                ) { NarrowLabel("Take back") }
+                ) { NarrowLabel("Undo") }
                 OutlinedButton(
                     onClick = viewModel::keepBlunderedMove,
                     modifier = Modifier.weight(1f).testTag("keep_blunder"),
@@ -485,30 +488,17 @@ private fun BlunderCard(blunder: Blunder, viewModel: AppViewModel) {
                 modifier = Modifier.alignByBaseline().testTag("blunder_text"),
             )
         }
-        if (blunder.showBetter) {
-            // Should the card have to scroll, the answer the player just asked for is what it shows.
-            val answer = remember { BringIntoViewRequester() }
-            LaunchedEffect(Unit) { answer.bringIntoView() }
-            Column(
-                Modifier.fillMaxWidth().bringIntoViewRequester(answer),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = "${Squares.name(blunder.better).uppercase()} was the better move.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.testTag("better_move_text"),
-                )
-                Text(
-                    text = "Shown before your move, with its flips picked out",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.testTag("better_move_note"),
-                )
-            }
-        }
+        Text(
+            text = when {
+                !blunder.scored -> "Scoring your other moves…"
+                blunder.exact -> "Shown before your move, with exact final margins"
+                else -> "Shown before your move, with predicted final margins"
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag("mistake_note"),
+        )
     }
 }
 
@@ -745,8 +735,8 @@ private fun ActionBar(session: GameSession, viewModel: AppViewModel) {
     ) {
         OutlinedButton(
             onClick = viewModel::undo,
-            // While the mistake card is up its Take back does this, so the card's choice is the only one.
-            enabled = session.canUndo && session.blunder == null,
+            // While the mistake card is up its own Undo does this, so the card's choice is the only one.
+            enabled = session.canUndo && session.shownMistake == null,
             modifier = Modifier.weight(1f).testTag("undo_button"),
             contentPadding = ActionButtonPadding,
         ) { FittedLabel("Undo") }

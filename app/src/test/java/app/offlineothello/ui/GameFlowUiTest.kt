@@ -5,13 +5,14 @@ import app.offlineothello.data.BoardTheme
 import app.offlineothello.data.AnimationSpeed
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -41,7 +42,7 @@ import org.robolectric.annotation.Config
 class GameFlowUiTest {
 
     @get:Rule
-    val rule = createComposeRule()
+    val rule = createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var prefs: SharedPreferences
     private lateinit var engine: FakeEngine
@@ -178,29 +179,12 @@ class GameFlowUiTest {
         assertTrue(SettingsStore(prefs).load().learningMode)
     }
 
-    @Test
-    fun blunderCardExplainsTheMoveAndShowsABetterOne() {
-        engine.review = { _, _ -> MoveReview(Squares.of(2, 3), 4, -5) }
-        rule.runOnIdle {
-            viewModel.updateSettings { it.copy(learningMode = true) }
-            // After D3 and C3, where B3 and C4 are not mirror images of each other.
-            viewModel.startFromPosition(Position.START.play(19).play(18), Disc.BLACK)
-        }
-        rule.onNodeWithTag("cell_b3").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag("blunder_text").assertTextEquals("B3 costs you about 9 discs.")
-        rule.onNodeWithTag("show_better_move").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag("better_move_text").assertTextEquals("C4 was the better move.")
-        rule.onNodeWithTag("keep_blunder").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag("blunder_card").assertDoesNotExist()
-        assertEquals(2, session.game.history.size)
-    }
+    /** Android's back gesture. */
+    private fun pressBack() = rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
 
-    @Test
-    fun showBetterLooksBackAtTheBoardBeforeTheMoveWithoutUndoingIt() {
-        engine.review = { _, _ -> MoveReview(Squares.of(2, 3), 4, -5) }
+    /** Plays B3 after D3 and C3, where C4 is 9 discs better and not its mirror image. */
+    private fun makeAMistake(): Position {
+        engine.review = { _, square -> if (square == Squares.of(1, 2)) MoveReview(Squares.of(2, 3), 4, -5) else MoveReview(square, 0, 0) }
         val before = Position.START.play(19).play(18)
         rule.runOnIdle {
             viewModel.updateSettings { it.copy(learningMode = true) }
@@ -208,38 +192,94 @@ class GameFlowUiTest {
         }
         rule.onNodeWithTag("cell_b3").performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag("better_move_board").assertDoesNotExist()
-        val played = session.game
+        return before
+    }
 
-        rule.onNodeWithTag("show_better_move").performClick()
-        rule.waitForIdle()
-        val view = session.betterMoveView!!
-        assertEquals(before, view.before)
-        assertEquals(before.flips(Squares.of(2, 3)), view.flips)
-        rule.onNodeWithTag("better_move_board").assertContentDescriptionEquals(
-            "The board before your move. C4 would have flipped 1 disc, and B3 is where you played.",
+    @Test
+    fun aMistakeShowsTheBoardBeforeItWithEveryMoveScored() {
+        val before = makeAMistake()
+        rule.onNodeWithTag("blunder_text").assertTextEquals("B3 costs you about 9 discs.")
+        rule.onNodeWithTag("mistake_board").assertContentDescriptionEquals(
+            "The board before your move, with its moves scored. B3 is where you played.",
         )
-        rule.onNodeWithTag("better_move_note").assertExists()
-        // The scores look back with the board.
+        for (square in before.legalSquares()) rule.onNodeWithTag("score_${Squares.name(square)}").assertExists()
+        rule.onNodeWithTag("cell_c4").assertContentDescriptionEquals("C4, empty, scores +4")
+        rule.onNodeWithTag("cell_b3").assertContentDescriptionEquals("B3, empty, scores -5")
+        // The disc counts look back with the board, but the game itself has not moved.
         rule.onNodeWithTag("score_black").assertTextEquals("3")
-        // Only a look back: the game itself has not moved.
-        assertEquals(played, session.game)
+        assertEquals(1, session.game.history.size)
         assertEquals(Phase.REVIEWING, session.phase)
 
-        // Show my move goes back to the board as it is, and the card stays for the choice.
-        rule.onNodeWithTag("hide_better_move").performClick()
+        rule.onNodeWithTag("keep_blunder").performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag("better_move_board").assertDoesNotExist()
-        rule.onNodeWithTag("blunder_card").assertExists()
-        rule.onNodeWithTag("score_black").assertTextEquals("5")
-        assertEquals(played, session.game)
+        rule.onNodeWithTag("blunder_card").assertDoesNotExist()
+        rule.onNodeWithTag("mistake_board").assertDoesNotExist()
+        rule.onNodeWithTag("score_c4").assertDoesNotExist()
+        assertEquals(2, session.game.history.size)
+    }
 
-        rule.onNodeWithTag("show_better_move").performClick()
-        rule.onNodeWithTag("take_back_blunder").performClick()
+    @Test
+    fun undoingAMistakeLeavesItsScoresUpForTheNextTry() {
+        val before = makeAMistake()
+        rule.onNodeWithTag("undo_blunder").assertTextEquals("Undo").performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag("better_move_board").assertDoesNotExist()
+        rule.onNodeWithTag("mistake_board").assertDoesNotExist()
         assertEquals(before, session.game.position)
-        assertEquals(Squares.of(2, 3), session.hint)
+        rule.onNodeWithTag("score_c4").assertExists()
+        rule.onNodeWithTag("cell_c4").performClick()
+        rule.waitForIdle()
+        assertEquals(2, session.game.history.size)
+        for (square in session.game.position.legalSquares()) rule.onNodeWithTag("score_${Squares.name(square)}").assertDoesNotExist()
+    }
+
+    @Test
+    fun backFromTheMistakeCardGoesOnWithTheMoveAsPlayed() {
+        makeAMistake()
+        val played = session.game.history.single()
+        pressBack()
+        rule.waitForIdle()
+        rule.onNodeWithTag("blunder_card").assertDoesNotExist()
+        assertEquals("the move stands and the engine has answered", 2, session.game.history.size)
+        assertEquals(played, session.game.history.first())
+        assertEquals(Phase.HUMAN_TURN, session.phase)
+
+        // With no card up, back leaves for the main menu as before.
+        pressBack()
+        rule.waitForIdle()
+        rule.onNodeWithTag("main_title").assertIsDisplayed()
+    }
+
+    @Test
+    fun backFromTheGameMenuOverAMistakeOnlyClosesTheMenu() {
+        makeAMistake()
+        rule.onNodeWithTag("menu_button").performClick()
+        rule.waitForIdle()
+        pressBack()
+        rule.waitForIdle()
+        assertEquals(false, session.menuOpen)
+        rule.onNodeWithTag("blunder_card").assertExists()
+        assertEquals(1, session.game.history.size)
+    }
+
+    @Test
+    fun theMistakeWaitsForItsDiscsToFinishFlipping() {
+        rule.runOnIdle { viewModel.updateSettings { it.copy(animationSpeed = AnimationSpeed.NORMAL) } }
+        rule.mainClock.autoAdvance = false
+        engine.review = { _, _ -> MoveReview(Squares.of(2, 3), 4, -5) }
+        rule.runOnUiThread {
+            viewModel.updateSettings { it.copy(learningMode = true) }
+            viewModel.startFromPosition(Position.START.play(19).play(18), Disc.BLACK)
+            viewModel.onCellTapped(Squares.of(1, 2))
+        }
+        rule.mainClock.advanceTimeByFrame()
+        assertEquals(Phase.ANIMATING, session.phase)
+        assertTrue("the check is already done", session.blunder != null)
+        assertEquals(null, session.mistakeView)
+        rule.onNodeWithTag("blunder_card").assertDoesNotExist()
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        rule.onNodeWithTag("blunder_card").assertExists()
+        rule.onNodeWithTag("mistake_board").assertExists()
     }
 
     @Test

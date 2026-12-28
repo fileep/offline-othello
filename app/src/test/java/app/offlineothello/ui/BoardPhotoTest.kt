@@ -94,7 +94,8 @@ class BoardPhotoTest {
         val prefs = context.getSharedPreferences("photo-test", Context.MODE_PRIVATE)
         prefs.edit().clear().commit()
         SettingsStore(prefs).save(
-            Settings(playAs = PlayAs.BLACK, tutorialSeen = true, animationSpeed = AnimationSpeed.INSTANT, appearance = appearance),
+            // Plain discs, whatever the date: December's snowflakes keep a tilted photo of the Dusk board from being read.
+            Settings(playAs = PlayAs.BLACK, holidayDiscs = false, tutorialSeen = true, animationSpeed = AnimationSpeed.INSTANT, appearance = appearance),
         )
         return AppViewModel(
             engine = FakeEngine(),

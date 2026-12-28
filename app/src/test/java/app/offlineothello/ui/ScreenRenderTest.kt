@@ -195,10 +195,8 @@ class ScreenRenderTest {
         rule.onNodeWithTag("cell_b3").performClick()
         rule.waitForIdle()
         render("blunder")
-        // The card's Take back is the one way back while it is up, so Undo below waits.
+        // The card's own Undo is the one way back while it is up, so the one below waits.
         rule.onNodeWithTag("undo_button").assertIsNotEnabled()
-        rule.onNodeWithTag("show_better_move").performClick()
-        render("blunder-better-move")
         rule.onNodeWithTag("keep_blunder").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("undo_button").assertIsEnabled()

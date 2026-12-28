@@ -6,7 +6,7 @@ Place a disc, trap your opponent's discs in a straight line, and flip them to yo
 Start against an opponent that slips up on purpose and work your way up one level at a time. Every level does the same amount of thinking on any phone, so it plays just as well on an older phone, only more slowly. The top levels use the open-source Edax engine, open from a large book of opening moves, keep thinking while you take your turn, and solve the endgame exactly. If a move takes too long, tap Move now or lower the level from the menu.
 
 LEARN AS YOU PLAY
-Learning mode checks each of your moves and shows you a better one when you give too much away. Turn on move scores to see the predicted final margin on every legal move, or watch the evaluation bar. Engine details show how far ahead it is looking, when it plays from its opening book, and when it has solved the game to the end.
+Learning mode checks each of your moves. When you give too much away, it shows how every move you had would have scored, and you can undo or play on. Turn on move scores to see the predicted final margin on every legal move, or watch the evaluation bar. Engine details show how far ahead it is looking, when it plays from its opening book, and when it has solved the game to the end.
 
 REVIEW AND REPLAY
 After a game, see your accuracy, follow how the balance shifted, jump to your mistakes and explore other moves from any point. Replay any game at the speed you like. Star your favorites, and export all your games to a CSV file.
