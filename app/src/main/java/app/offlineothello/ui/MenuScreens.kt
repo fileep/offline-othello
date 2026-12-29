@@ -1282,6 +1282,11 @@ private fun AboutScreen(onBack: () -> Unit) {
             link("filipjander.com", WEBSITE)
             append(".")
         }
+        LinkedParagraph("about_privacy") {
+            append("It collects no personal information and has no internet access. Read the ")
+            link("privacy policy", PRIVACY_URL)
+            append(".")
+        }
         LinkedParagraph("about_engine") {
             append("The opponent is powered by ")
             link("Edax", EDAX_URL)
@@ -1328,6 +1333,8 @@ internal fun versionLine(version: String, released: LocalDate, locale: Locale = 
     "Version $version · released ${DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale).format(released)}"
 
 internal const val WEBSITE = "https://filipjander.com"
+/** Google Play requires the policy to be linked in the app as well as in its listing. */
+internal const val PRIVACY_URL = "https://fileep.github.io/offline-othello/store/privacy-policy.html"
 internal const val EDAX_URL = "https://github.com/abulmo/edax-reversi"
 internal const val EDAX_OPTIMIZED_URL = "https://github.com/okuhara/edax-reversi-AVX"
 internal const val EGAROUCID_URL = "https://github.com/Nyanyan/Egaroucid"

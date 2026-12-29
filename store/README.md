@@ -15,6 +15,7 @@ Everything needed for the Play Console, apart from the steps only the account ow
 - [x] `en-US/full-description.txt` links the source at https://github.com/fileep/offline-othello. That address works once the GitHub repository is renamed from `flipfield-reversi`.
 - [x] `privacy-policy.html` names the developer as Filip, with janderfilip@gmail.com for questions (the same name and email as the Play developer account). Its effective date is 2026-11-29, and it covers the camera and game export.
 - [x] `privacy-policy.html` is live at https://fileep.github.io/offline-othello/store/privacy-policy.html. GitHub Pages was turned on 2026-11-30 and serves the `main` branch, so a pushed change goes live in about a minute. That is the address for Play Console's privacy policy field.
+- [x] The app's About screen links the privacy policy too (added 2026-12-28). Google Play asks for the link in the app as well as in the listing.
 - [x] Source code published at https://github.com/fileep/offline-othello (pushed 2026-11-29, without `signing/`, `.toolchain/`, build output or the developer's own photos). Push again before each release.
 - [ ] Confirm the license terms of `app/src/main/assets/eval.dat`. It comes from the Edax 4.4 release, but no license statement specific to that file has been found. Ask the Edax authors if in doubt.
 - [ ] Decide whether to get legal advice on GPLv3's installation rules and Play App Signing.
@@ -23,8 +24,8 @@ Everything needed for the Play Console, apart from the steps only the account ow
 ## Play Console steps
 
 1. Create the developer account ($25 and identity verification). A personal account shows your legal name, country and developer email on Google Play.
-2. Create the app: **Game**, **Free**. Free can't be changed to paid later.
-3. Upload the bundle to a **closed testing** track.
+2. Create the app: **Game**, **Free**. Free can't be changed to paid later. *(Done 2026-12-28.)*
+3. Upload the bundle to a **closed testing** track. *(1.2, versionCode 3, sent for review on 2026-12-28 on the "Alpha" track. Google says reviews usually take up to 7 days.)*
 4. Get at least 12 testers to opt in and stay opted in for 14 days in a row. This applies to personal accounts created after November 13, 2023.
 5. Apply for production access. Review usually takes 7 days or less.
 6. Publish to production. Each later upload needs a higher `versionCode` in `app/build.gradle.kts`.

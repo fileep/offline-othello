@@ -358,11 +358,11 @@ class HardcoreAndSetupTest {
         rule.setContent { OfflineOthelloRoot(viewModel) }
         rule.runOnIdle { viewModel.openScreen(MenuScreen.ABOUT) }
         rule.waitForIdle()
-        val links = listOf("about_author", "about_engine", "about_book", "about_photos", "about_license", "about_warranty").flatMap { tag ->
+        val links = listOf("about_author", "about_privacy", "about_engine", "about_book", "about_photos", "about_license", "about_warranty").flatMap { tag ->
             val text = rule.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsProperties.Text].first()
             text.getLinkAnnotations(0, text.length).map { it.item as LinkAnnotation.Url }
         }
-        assertEquals(setOf(WEBSITE, EDAX_URL, EDAX_OPTIMIZED_URL, EGAROUCID_URL, BOOFCV_URL, APACHE_URL, GPL_URL), links.map { it.url }.toSet())
+        assertEquals(setOf(WEBSITE, PRIVACY_URL, EDAX_URL, EDAX_OPTIMIZED_URL, EGAROUCID_URL, BOOFCV_URL, APACHE_URL, GPL_URL), links.map { it.url }.toSet())
 
         val website = links.first()
         rule.runOnIdle { website.linkInteractionListener!!.onClick(website) }

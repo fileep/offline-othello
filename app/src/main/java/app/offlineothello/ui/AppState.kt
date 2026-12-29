@@ -49,8 +49,6 @@ data class GameSession(
     val moveScores: List<RankedMove>? = null,
     val scoringMoves: Boolean = false,
     val scoresExact: Boolean = false,
-    /** The player has just undone a mistake, so this turn shows its moves' scores even with move scores off. */
-    val mistakeUndone: Boolean = false,
     val engineReport: EngineReport? = null,
     val mode: GameMode = GameMode.VS_ENGINE,
     val redo: List<Int> = emptyList(),
@@ -149,14 +147,12 @@ data class Blunder(
     val scores: List<RankedMove> = emptyList(),
     /** Whether the search for the other moves' scores is over, even if it found none. */
     val scored: Boolean = false,
-    /** Whether the scores were solved to the end of the game rather than estimated. */
-    val exact: Boolean = false,
 ) {
     /**
      * This mistake with the [others] scored too, in the position [before] it. The check looked at
      * every move and found none better, so its two scores stand and the rest are held to the best.
      */
-    fun withScores(before: Position, others: List<RankedMove>?, exact: Boolean): Blunder {
+    fun withScores(before: Position, others: List<RankedMove>?): Blunder {
         if (others == null || scores.isEmpty()) return copy(scored = true)
         val best = scores.first().score
         val checked = scores.associate { before.play(it.square).symmetryKey() to it.score }
@@ -164,7 +160,7 @@ data class Blunder(
             .distinctBy { it.square }
             .map { move -> move.copy(score = checked[before.play(move.square).symmetryKey()] ?: minOf(move.score, best)) }
             .sortedWith(compareByDescending<RankedMove> { it.score }.thenByDescending { it.square == better })
-        return copy(scores = all, scored = true, exact = this.exact && exact)
+        return copy(scores = all, scored = true)
     }
 }
 

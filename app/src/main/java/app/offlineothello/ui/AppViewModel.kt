@@ -396,7 +396,6 @@ class AppViewModel(
                     hint = null,
                     hintLoading = false,
                     moveScores = null,
-                    mistakeUndone = false,
                     scoringMoves = false,
                     engineReport = null,
                 )
@@ -504,15 +503,11 @@ class AppViewModel(
         advance()
     }
 
-    fun undo() = undo(mistake = null)
-
-    /** Undoes learning mode's [mistake], when there is one, with its moves' scores left on the board for the next try. */
-    private fun undo(mistake: Blunder?) {
+    fun undo() {
         val current = session ?: return
         if (!current.canUndo) return
         val rewound = (if (current.isFreePlay) current.game.undoLastMove() else current.game.undoToHumanTurn(current.human))
             ?: return
-        val scores = mistake?.scores?.takeIf { it.size == rewound.position.legalMoves().countOneBits() }
         val undone = current.game.history.drop(rewound.history.size).filter { !it.isPass }.map { it.square }
         invalidateWork()
         updateSession {
@@ -523,10 +518,8 @@ class AppViewModel(
                 hint = null,
                 result = null,
                 blunder = null,
-                // Without all of them the turn scores its moves again.
-                moveScores = scores,
-                mistakeUndone = mistake != null,
-                scoresExact = scores != null && mistake.exact,
+                moveScores = null,
+                scoresExact = false,
                 bestLine = emptyList(),
                 engineReport = null,
                 redo = if (it.isFreePlay) undone + it.redo else it.redo,
@@ -537,9 +530,9 @@ class AppViewModel(
         advance()
     }
 
+    /** Goes back to the turn before learning mode's mistake, just as it was. */
     fun undoBlunder() {
-        val mistake = session?.blunder ?: return
-        undo(mistake)
+        if (session?.blunder != null) undo()
     }
 
     fun keepBlunderedMove() {
@@ -574,7 +567,6 @@ class AppViewModel(
                 engineWarning = false,
                 blunder = null,
                 moveScores = null,
-                mistakeUndone = false,
                 engineReport = null,
                 evaluation = null,
                 bestLine = emptyList(),
@@ -1328,7 +1320,6 @@ class AppViewModel(
                 phase = if (animation != null) Phase.ANIMATING else it.phase,
                 reviewing = review,
                 moveScores = null,
-                mistakeUndone = false,
                 scoringMoves = false,
                 scoresExact = false,
                 bestLine = emptyList(),
@@ -1366,7 +1357,7 @@ class AppViewModel(
                 ?.let {
                     val known = if (fromScores != null) scores else null
                     val checked = listOf(RankedMove(it.best, it.bestScore), RankedMove(played, it.playedScore))
-                    Blunder(played, it.best, it.discsLost, known ?: checked, scored = known != null, exact)
+                    Blunder(played, it.best, it.discsLost, known ?: checked, scored = known != null)
                 }
             updateSession { it.copy(reviewing = false, blunder = blunder) }
             advance()
@@ -1385,8 +1376,7 @@ class AppViewModel(
             val scores = engine.scoreMoves(before, limits)
                 ?: if (expected == generation) engine.scoreMoves(before, limits) else null
             if (expected != generation) return@launch
-            val exact = engine.searchStatus()?.isExactSolve == true
-            updateSession { it.copy(blunder = it.blunder?.withScores(before, scores, exact)) }
+            updateSession { it.copy(blunder = it.blunder?.withScores(before, scores)) }
         }
     }
 
@@ -1407,7 +1397,7 @@ class AppViewModel(
         val settings = _settings.value
         if (current.isPlayTest) return current.tools.wantsScores
         return current.mode == GameMode.ANALYSIS ||
-            (current.assistsAllowed && (settings.showMoveScores || settings.showEvalBar || current.showsScoresAfterMistake(settings)))
+            (current.assistsAllowed && (settings.showMoveScores || settings.showEvalBar))
     }
 
     private fun scoreMovesIfWanted() {

@@ -189,43 +189,42 @@ class ViewModelBehaviorTest {
     }
 
     @Test
-    fun undoingAMistakeKeepsItsScoresForThatTurnOnly() {
-        engine.review = { _, square -> if (square == b3) MoveReview(c4, 4, -5) else MoveReview(square, 0, 0) }
-        startLearningGame()
-        viewModel.onCellTapped(b3)
-        val scores = session.blunder!!.scores
-        viewModel.undoBlunder()
-        assertEquals(0, session.game.history.size)
-        assertEquals(Phase.HUMAN_TURN, session.phase)
-        assertNull(session.blunder)
-        assertNull(session.hint)
-        assertEquals(scores, session.moveScores)
-        assertTrue(session.showsScoresAfterMistake(viewModel.settings.value))
-
-        viewModel.onCellTapped(c4)
-        assertEquals(2, session.game.history.size)
-        assertNull("move scores are off, so the next turn has none", session.moveScores)
-        assertFalse(session.showsScoresAfterMistake(viewModel.settings.value))
-    }
-
-    @Test
-    fun undoingAMistakeBeforeItsScoresAreInScoresTheTurnInstead() {
-        engine.review = { _, _ -> MoveReview(c4, 4, -5).also { engine.gate = CompletableDeferred() } }
-        startLearningGame()
-        viewModel.onCellTapped(b3)
-        engine.gate = null
-        viewModel.undoBlunder()
-        assertEquals(lopsided.legalSquares().size, session.moveScores?.size)
-    }
-
-    @Test
-    fun turningLearningModeOffTakesAnUndoneMistakesScoresAway() {
+    fun undoingAMistakeGoesBackToTheTurnAsItWas() {
         engine.review = { _, _ -> MoveReview(c4, 4, -5) }
         startLearningGame()
+        val before = session
         viewModel.onCellTapped(b3)
+        assertTrue(session.blunder!!.scored)
         viewModel.undoBlunder()
-        viewModel.updateSettings { it.copy(learningMode = false) }
-        assertNull(session.moveScores)
+        assertEquals(before, session)
+        assertNull("no scores are left on the board", session.moveScores)
+    }
+
+    @Test
+    fun undoingAMistakeBeforeItsScoresAreInLeavesNoneBehind() {
+        engine.review = { _, _ -> MoveReview(c4, 4, -5).also { engine.gate = CompletableDeferred() } }
+        startLearningGame()
+        val before = session
+        viewModel.onCellTapped(b3)
+        assertFalse(session.blunder!!.scored)
+        engine.gate = null
+        viewModel.undoBlunder()
+        assertEquals(before, session)
+    }
+
+    @Test
+    fun undoingAMistakeWithMoveScoresOnShowsThemAsBefore() {
+        // With move scores on, the check goes by the scores already on the board.
+        engine.scores = { position -> position.legalSquares().map { RankedMove(it, if (it == b3) -5 else 4) }.sortedByDescending { it.score } }
+        startLearningGame()
+        viewModel.updateSettings { it.copy(showMoveScores = true) }
+        val scores = session.moveScores
+        assertEquals(lopsided.legalSquares().size, scores?.size)
+        viewModel.onCellTapped(b3)
+        assertNotNull(session.blunder)
+        viewModel.undoBlunder()
+        assertEquals(lopsided, session.game.position)
+        assertEquals(scores, session.moveScores)
     }
 
     @Test

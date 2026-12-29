@@ -23,7 +23,7 @@ android {
         versionName = "1.2"
         // Bumped with the version for each release, so About shows the day it shipped rather than the
         // day it was compiled, and the same source always builds the same app.
-        buildConfigField("String", "RELEASE_DATE", "\"2026-11-12\"")
+        buildConfigField("String", "RELEASE_DATE", "\"2026-12-28\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")

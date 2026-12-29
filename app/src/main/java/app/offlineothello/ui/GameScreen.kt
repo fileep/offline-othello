@@ -154,7 +154,7 @@ fun GameScreen(session: GameSession, settings: Settings, viewModel: AppViewModel
     val scoresVisible = when {
         playTest -> tools.scores
         session.mode == GameMode.ANALYSIS -> true
-        else -> assists && (settings.showMoveScores || session.showsScoresAfterMistake(settings))
+        else -> assists && settings.showMoveScores
     }
     val evalBarVisible = if (playTest) tools.evalBar else (settings.showEvalBar && assists) || session.mode == GameMode.ANALYSIS
     // Engine details follow the setting everywhere, a play test included while the computer plays.
@@ -488,17 +488,6 @@ private fun BlunderCard(blunder: Blunder, viewModel: AppViewModel) {
                 modifier = Modifier.alignByBaseline().testTag("blunder_text"),
             )
         }
-        Text(
-            text = when {
-                !blunder.scored -> "Scoring your other moves…"
-                blunder.exact -> "Shown before your move, with exact final margins"
-                else -> "Shown before your move, with predicted final margins"
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.testTag("mistake_note"),
-        )
     }
 }
 

@@ -219,17 +219,18 @@ class GameFlowUiTest {
     }
 
     @Test
-    fun undoingAMistakeLeavesItsScoresUpForTheNextTry() {
+    fun undoingAMistakeGoesBackToThePlainBoard() {
         val before = makeAMistake()
         rule.onNodeWithTag("undo_blunder").assertTextEquals("Undo").performClick()
         rule.waitForIdle()
+        rule.onNodeWithTag("blunder_card").assertDoesNotExist()
         rule.onNodeWithTag("mistake_board").assertDoesNotExist()
         assertEquals(before, session.game.position)
-        rule.onNodeWithTag("score_c4").assertExists()
+        assertEquals(Phase.HUMAN_TURN, session.phase)
+        for (square in before.legalSquares()) rule.onNodeWithTag("score_${Squares.name(square)}").assertDoesNotExist()
         rule.onNodeWithTag("cell_c4").performClick()
         rule.waitForIdle()
         assertEquals(2, session.game.history.size)
-        for (square in session.game.position.legalSquares()) rule.onNodeWithTag("score_${Squares.name(square)}").assertDoesNotExist()
     }
 
     @Test

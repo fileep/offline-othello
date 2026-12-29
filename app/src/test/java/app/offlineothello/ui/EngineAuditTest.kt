@@ -497,7 +497,7 @@ class EngineAuditTest {
                 assertEquals(better, blunder.scores.first().square)
                 viewModel.undoBlunder()
                 assertEquals(position, session.game.position)
-                assertEquals("the scores stay for the next try", blunder.scores, session.moveScores)
+                assertNull("no scores are left on the board", session.moveScores)
             }
         }
         assertTrue("warnings $warned, quiet moves $quiet", warned > 0 && quiet > 0)

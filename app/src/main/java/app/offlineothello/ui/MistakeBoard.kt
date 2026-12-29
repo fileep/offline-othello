@@ -6,7 +6,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import app.offlineothello.data.Settings
 import app.offlineothello.engine.RankedMove
 import app.offlineothello.game.Position
 import app.offlineothello.game.Squares
@@ -29,9 +28,6 @@ val GameSession.mistakeView: MistakeView?
         val ply = game.lastPly?.takeIf { !it.isPass && it.square == mistake.played } ?: return null
         return MistakeView(ply.before, mistake.played, mistake.scores)
     }
-
-/** Whether this turn's scores show because the player has just undone a mistake, whatever the move scores setting. */
-fun GameSession.showsScoresAfterMistake(settings: Settings): Boolean = mistakeUndone && settings.learningMode
 
 /** This session as the board shows it: a move earlier during a look back, so the disc counts and turn match the discs. */
 fun GameSession.asOnBoard(): GameSession =
