@@ -421,15 +421,32 @@ class PuzzleMaker(
     private class Budget(val settleBy: Long, val ceiling: Long, val avoid: Position?)
 
     /**
+     * The closest fit a search has found so far: the first fair puzzle that [fitsLevel], whatever its
+     * measured difficulty, or until one turns up, the first fair puzzle of any kind.
+     */
+    private class Fallback {
+        var puzzle: Puzzle? = null
+            private set
+        private var fits = false
+
+        fun offer(puzzle: Puzzle, fits: Boolean) {
+            if (this.puzzle == null || (fits && !this.fits)) {
+                this.puzzle = puzzle
+                this.fits = fits
+            }
+        }
+    }
+
+    /**
      * Solves endgame positions exactly until one is as hard as the level asks, and of the typical kind.
      * Exact solves this late are quick, so it looks at many positions, until the budget settles for
      * the closest fit.
      */
     private suspend fun makeEndgame(level: PuzzleLevel, random: Random, time: Budget, onProgress: (PuzzleProgress) -> Unit): Puzzle? {
         var found: Puzzle? = null
-        var fallback: Puzzle? = null
+        val fallback = Fallback()
         hunt(level, random, RANDOM_PERCENT, fromTop = false, MAX_ENDGAME_SOLVES, time, onProgress) { position, tried ->
-            if (fallback != null && clock() >= time.settleBy) return@hunt Look.DONE
+            if (fallback.puzzle != null && clock() >= time.settleBy) return@hunt Look.DONE
             onProgress(PuzzleProgress(tried, PuzzleStep.SOLVING))
             val moves = scoreAll(position, SOLVE_LIMITS) ?: return@hunt Look.UNAVAILABLE
             if (!isFair(level, position, moves)) return@hunt Look.NEXT
@@ -441,13 +458,13 @@ class PuzzleMaker(
                     found = graded
                     return@hunt Look.DONE
                 }
-                if (fallback == null) fallback = graded
-            } else if (fallback == null) {
-                fallback = puzzle
+                fallback.offer(graded, fits = true)
+            } else {
+                fallback.offer(puzzle, fits = false)
             }
             Look.NEXT
         }
-        return found ?: fallback
+        return found ?: fallback.puzzle
     }
 
     /**
@@ -548,9 +565,9 @@ class PuzzleMaker(
      */
     private suspend fun makeEstimated(level: PuzzleLevel, random: Random, time: Budget, onProgress: (PuzzleProgress) -> Unit): Puzzle? {
         var found: Puzzle? = null
-        var fallback: Puzzle? = null
+        val fallback = Fallback()
         hunt(level, random, ESTIMATE_RANDOM_PERCENT, fromTop = true, MAX_ESTIMATES, time, onProgress, ESTIMATE_SLIP_PERCENT) { position, tried ->
-            if (fallback != null && clock() >= time.settleBy) return@hunt Look.DONE
+            if (fallback.puzzle != null && clock() >= time.settleBy) return@hunt Look.DONE
             onProgress(PuzzleProgress(tried, PuzzleStep.SCORING))
             // Only winning moves can be within the gap of the best, so a longer list has too many of them.
             val gap = level.clearWin - level.clearLoss
@@ -569,13 +586,13 @@ class PuzzleMaker(
                     found = graded
                     return@hunt Look.DONE
                 }
-                if (fallback == null) fallback = graded
-            } else if (fallback == null) {
-                fallback = puzzle
+                fallback.offer(graded, fits = true)
+            } else {
+                fallback.offer(puzzle, fits = false)
             }
             Look.NEXT
         }
-        return found ?: fallback
+        return found ?: fallback.puzzle
     }
 
     /**

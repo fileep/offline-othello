@@ -869,6 +869,36 @@ class PuzzleFeaturesTest {
     }
 
     @Test
+    fun outOfTimeAPuzzleThatFitsTheLevelIsUsedOverOneThatDoesNot() {
+        // Every position is fair, but the winning move stands out as an easy puzzle needs in only one of
+        // them, the first looked at or a later one. The engine never finds it, so none is easy enough to
+        // end the search early.
+        engine.answer = { position -> position.legalSquares().last() }
+        for (level in listOf(PuzzleLevel.EASY, PuzzleLevel.MIDGAME_EASY, PuzzleLevel.OPENING_EASY)) {
+            for (fittingLook in listOf(1, 4)) {
+                var looks = 0
+                var fitting: Position? = null
+                fun standsOut(position: Position): Boolean = (++looks == fittingLook).also { if (it) fitting = position }
+                fun scored(position: Position, best: Int) =
+                    position.legalSquares().mapIndexed { index, square -> RankedMove(square, if (index == 0) best else -2) }
+                if (level.kind == PuzzleKind.ENDGAME) {
+                    engine.scores = { position -> scored(position, if (standsOut(position)) 12 else 5) }
+                } else {
+                    engine.nearBest = { position -> listOf(RankedMove(position.legalSquares().first(), 5)) }
+                    engine.scores = { position -> scored(position, 5) }
+                    engine.review = { position, _ -> MoveReview(position.legalSquares().first(), if (standsOut(position)) 12 else 5, -2) }
+                }
+                val maker = PuzzleMaker(engine, Random(5), budgetMs = 100_000L, clock = ticking())
+                val puzzle = kotlinx.coroutines.runBlocking { maker.make(level) }!!
+                val case = "$level, fitting at look $fittingLook of $looks"
+                assertTrue(case, looks > 4)
+                assertTrue(case, PuzzleMaker.fitsLevel(level, puzzle.position, puzzle.moves))
+                assertEquals(case, fitting, puzzle.position)
+            }
+        }
+    }
+
+    @Test
     fun easyPuzzlesHaveWinningMovesThatStandOut() {
         viewModel.openPuzzles()
         for (level in listOf(PuzzleLevel.EASY, PuzzleLevel.UNUSUAL_EASY)) {

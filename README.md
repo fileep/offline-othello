@@ -16,7 +16,7 @@ The strongest levels open from a book converted from [Egaroucid](https://github.
 
 ## Install on the phone
 
-The ready-to-install APK is `dist/Offline-Othello-1.2.apk`. It installs over earlier 1.2 builds and keeps saved games and
+The ready-to-install APK is `dist/Offline-Othello-1.2.1.apk`. It installs over earlier 1.2 builds and keeps saved games and
 statistics, since every version is signed with the same key. Builds from before 2026-11-29 were called `app.flipfield`,
 so Android treats this as a different app: uninstall the old one to free its space, which deletes its saved data.
 

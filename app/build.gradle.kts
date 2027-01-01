@@ -19,11 +19,11 @@ android {
         applicationId = "app.offlineothello"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.2.1"
         // Bumped with the version for each release, so About shows the day it shipped rather than the
         // day it was compiled, and the same source always builds the same app.
-        buildConfigField("String", "RELEASE_DATE", "\"2026-12-28\"")
+        buildConfigField("String", "RELEASE_DATE", "\"2026-12-31\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
@@ -114,7 +114,12 @@ dependencies {
     // The in-app camera for reading a board from a photo.
     implementation("androidx.camera:camera-camera2:1.5.3")
     implementation("androidx.camera:camera-lifecycle:1.5.3")
-    implementation("androidx.camera:camera-view:1.5.3")
+    implementation("androidx.camera:camera-view:1.5.3") {
+        // Listed as requirements but used by none of its classes. They only add dead weight, and an
+        // androidx.fragment old enough for Google Play to warn about.
+        exclude(group = "androidx.appcompat")
+        exclude(group = "androidx.fragment")
+    }
 
     // Finding the discs of a board in a photo (pure Java, Apache 2.0).
     implementation("org.boofcv:boofcv-feature:1.6.0")

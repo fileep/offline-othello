@@ -1,0 +1,2 @@
+Puzzles match the difficulty you choose more reliably, especially on phones that need longer to make one.
+Removed unused code from the app.

@@ -4,8 +4,9 @@ Everything needed for the Play Console, apart from the steps only the account ow
 
 | What | Where |
 |---|---|
-| App Bundle to upload | `dist/Offline-Othello-1.2.aab` |
+| App Bundle to upload | `dist/Offline-Othello-1.2.1.aab` |
 | App name, short and full description | `en-US/` |
+| Release notes for 1.2.1 | `en-US/release-notes-1.2.1.txt` |
 | Privacy policy page | `privacy-policy.html` |
 | App icon (512×512) and feature graphic (1024×500) | `graphics/store-icon.png`, `graphics/feature-graphic.png` |
 | Phone screenshots | `graphics/screenshot-*.png` |
@@ -25,7 +26,7 @@ Everything needed for the Play Console, apart from the steps only the account ow
 
 1. Create the developer account ($25 and identity verification). A personal account shows your legal name, country and developer email on Google Play.
 2. Create the app: **Game**, **Free**. Free can't be changed to paid later. *(Done 2026-12-28.)*
-3. Upload the bundle to a **closed testing** track. *(1.2, versionCode 3, sent for review on 2026-12-28 on the "Alpha" track. Google says reviews usually take up to 7 days.)*
+3. Upload the bundle to a **closed testing** track. *(1.2, versionCode 3, live on the "Alpha" track since 2026-12-28. 1.2.1, versionCode 4, uploaded and submitted for review on 2027-01-01.)*
 4. Get at least 12 testers to opt in and stay opted in for 14 days in a row. This applies to personal accounts created after November 13, 2023.
 5. Apply for production access. Review usually takes 7 days or less.
 6. Publish to production. Each later upload needs a higher `versionCode` in `app/build.gradle.kts`.
